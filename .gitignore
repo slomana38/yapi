@@ -1,0 +1,12 @@
+ayarlar.json
+*.npy
+*.png
+!assets/yapi.png
+__pycache__/
+*.py[cod]
+graphify-out/
+*.tmp
+.venv/
+venv/
+.pytest_cache/
+*.log
