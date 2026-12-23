@@ -4,11 +4,15 @@
 
 # Yapı
 
+**[Yapı.exe indir · Windows x64](https://github.com/slomana38/yapi/releases/latest/download/Yapi.exe)**
+
+GitHub dosyayı `Yapi.exe` adıyla indirir. Çift tıklayıp çalıştırın. Kurulum ve Python gerektirmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır.
+
 > Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
 
 Windows üzerinde çalışan yerel satranç analiz uygulaması. Ekrandaki tahtayı okur, yerel Stockfish motoruyla UCI üzerinden analiz eder. Hamleyi siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı kullanmaz.
 
-## Açılış
+## ZIP ile açılış (alternatif)
 
 [Windows x64 ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip). ZIP içeriğinin tamamını bir klasöre çıkarın ve Baslat.cmd dosyasına çift tıklayın. İlk açılışta Windows PowerShell, paketlerdeki yerel dosyaları .yapi klasörüne çıkarır. Ağ bağlantısı ve sistem kurulumu gerekmez. Python’u elle kurmanız gerekmez.
 
