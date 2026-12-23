@@ -10,7 +10,7 @@ Windows üzerinde çalışan yerel satranç analiz uygulaması. Ekrandaki tahtay
 
 ## Açılış
 
-Baslat.cmd dosyasına çift tıklayın. Yerel Python 3.14 ve Tkinter, NumPy, Pillow kullanılır. Başlatıcı önce bu bilgisayardaki Python 3.14 yolunu, ardından PATH üzerindeki pythonw.exe dosyasını arar. Hiçbir paket indirilmez veya kurulmaz.
+[Windows x64 ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip). ZIP içeriğinin tamamını bir klasöre çıkarın ve Baslat.cmd dosyasına çift tıklayın. İlk açılışta Windows PowerShell, paketlerdeki yerel dosyaları .yapi klasörüne çıkarır. Ağ bağlantısı ve sistem kurulumu gerekmez. Python’u elle kurmanız gerekmez.
 
 ## Kullanım
 
@@ -27,16 +27,20 @@ Turuncu kareler belirsizdir. Tahtayı açığa çıkarın veya düzeltme pencere
 
 Üstte tut düğmesi ana pencereyi diğer pencerelerin üzerinde tutar. Açıkken düğme işaretlenir. Tercih anında kaydedilir ve sonraki açılışta geri yüklenir. İzleme devam ederken de değiştirilebilir.
 
-Ayarlar altında Motor seç ile başka bir yerel Stockfish .exe dosyası gösterebilirsiniz. Varsayılan motor yolu `C:\workspace\Stockfish-19\stockfish\stockfish-windows-x86-64-universal.exe` olarak aranır.
+Ayarlar altında Motor seç ile başka bir yerel Stockfish .exe dosyası gösterebilirsiniz. Varsayılan motor uygulama klasöründeki `.yapi/stockfish/stockfish-windows-x86-64-universal.exe` dosyasıdır. Kaydedilmiş motor yolu mevcutsa o tercih korunur.
 
 Tam güç seçeneği motorun güç sınırlamasını kaldırır. Varsayılan analiz süresi 700 ms, iş parçacığı sayısı 1’dir. Seviye 0–20 ve Hedef Elo 1320–3190 seçenekleri gücü sınırlar. Hedef Elo değeri bu bilgisayarda ölçülmüş bir derecelendirme değildir. Seviye ve Elo modlarında toplam sürenin son dörtte biri seçilen hamlenin puanını tam güçle kontrol etmek için kullanılır. Gösterilen puan seçilen hamleye aittir.
 
-Analiz süresi 100–30000 ms arasında ayarlanabilir. İş parçacığı sayısı 1 ile mantıksal işlemci sayısı arasındadır. Bu bilgisayarda üst sınır 32’dir. Kaydet değişiklikleri uygular, Varsayılanlar başlangıç ayarlarını getirir. İzleme açıksa ayarlar kapandığında sürer.
+Analiz süresi 100–30000 ms arasında ayarlanabilir. İş parçacığı sayısı 1 ile mantıksal işlemci sayısı arasındadır. Kaydet değişiklikleri uygular, Varsayılanlar başlangıç ayarlarını getirir. İzleme açıksa ayarlar kapandığında sürer.
 
 ## Sınırlamalar ve yerel kayıtlar
 
 Ahşap tema da kullanılabilir. Açık renkli beyaz taşlar, koyu siyah taşlar ve belirgin biçimde ayrılan iki kare rengi seçin. Şablonlar taş görsellerine, kare boyutuna ve temaya bağlıdır. Animasyon, kaplama, farklı taş setleri veya düşük çözünürlük tanımayı bozabilir. İzleme sırasında birden çok hamle kaçırılırsa konumu elle doğrulayın. Motor puanı santipiyonlardan piyona çevrilir, mat puanı ayrıca gösterilir. Tekrarlanan konumlara bağlı beraberlik geçmişi tam olarak bilinmeyebilir. Yalnızca motor kullanımına izin verilen ortamlarda kullanın.
 
-ayarlar.json seçilen alanı, yönü ve motor yolunu saklar. sablon.npy her site/tema için başlangıç diziliminden alınan kare ve taş görüntülerini ayrı ayrı saklar (en fazla 6). Bu bilgisayarda Chess.com ahşap ve Lichess kahverengi kalibrasyonları hazırdır. Yeni klonda ilk standart başlangıç konumunda kalibrasyon gerekir. Tahta tanınmazsa kayıtlı temalar otomatik denenir. Uygulamayı kapatmak izlemeyi ve motoru durdurur.
+ayarlar.json seçilen alanı, yönü ve motor yolunu saklar. sablon.npy her site/tema için başlangıç diziliminden alınan kare ve taş görüntülerini ayrı ayrı saklar (en fazla 6). İlk kullanımda standart başlangıç konumunda kalibrasyon gerekir. Tahta tanınmazsa kayıtlı temalar otomatik denenir. Uygulamayı kapatmak izlemeyi ve motoru durdurur.
+
+## Lisanslar
+
+Stockfish lisansı `paketler/stockfish.zip` içindeki Copying.txt ve kaynak kod `src` klasöründedir. Python lisansı `paketler/python.zip` içindeki LICENSE.txt dosyasındadır. Bağımlılık lisansları ilgili paketlerin içinde bulunur.
 
 

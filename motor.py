@@ -6,7 +6,9 @@ import subprocess
 import threading
 import time
 
-DEFAULT=Path(r'C:\workspace\Stockfish-19\stockfish\stockfish-windows-x86-64-universal.exe')
+PORTABLE=Path(__file__).resolve().parent/'.yapi'/'stockfish'/'stockfish-windows-x86-64-universal.exe'
+LEGACY=Path(r'C:\workspace\Stockfish-19\stockfish\stockfish-windows-x86-64-universal.exe')
+DEFAULT=PORTABLE if PORTABLE.is_file() or not LEGACY.is_file() else LEGACY
 MAX_THREADS=min(1024,os.cpu_count() or 1)
 MODES={'full':'Tam güç','skill':'Seviye','elo':'Hedef Elo'}
 RANGES={'skill':(0,20),'elo':(1320,3190),'ms':(100,30000),'threads':(1,MAX_THREADS)}

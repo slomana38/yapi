@@ -278,7 +278,10 @@ class View:
         side='Siyah' if self.rev.get() else 'Beyaz'
         self.direction.config(text=('Oto · '+side) if self.automatic else side+' altta')
         s=self.settings
-        self.mode_label.config(text=f'YAPININ KARARI  ·  {s.title}  ·  {s.ms} MS  ·  {s.threads} İP'.upper())
+        limited=s.mode=='elo' or (s.mode=='skill' and s.skill<20)
+        strength=f'{s.elo} ELO' if s.mode=='elo' else f'{s.skill}/20'
+        heading=f'GÜÇ SINIRLI  ·  {strength}' if limited else 'TAM GÜÇ'
+        self.mode_label.config(text=f'{heading}  ·  {s.ms} MS',fg=WARN if limited else DIM)
         running=bool(self.engine)
         self.action.config(text='Yapıyı durdur' if running else 'Yapıyı başlat')
         self.action.base='#261c26' if running else ACCENT
@@ -381,7 +384,7 @@ class View:
                 fields[key][0].place(in_=slot,relwidth=1,relheight=1)
                 fields[key][0].lift()
             note.config(text={'full':'Motor, verilen sürede bulduğu en iyi hamleyi önerir.',
-                 'skill':'Düşük seviyelerde motor daha zayıf hamleler seçebilir.',
+                 'skill':'20 altında motor bilerek hata yapabilir ve daha zayıf hamleler seçebilir.',
                  'elo':'Hedef Elo yaklaşık bir değerdir. Bu bilgisayarda ölçülmüş bir derece değildir.'}[key])
         select(mode.get())
         self.line(body)

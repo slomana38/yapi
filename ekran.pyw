@@ -53,7 +53,8 @@ class App(View):
         try:
             cfg=json.loads(CONFIG.read_text(encoding='utf8'))
             self.box=cfg['box']
-            self.path=cfg['path']
+            saved_path=cfg.get('path','')
+            self.path=saved_path if saved_path and Path(saved_path).is_file() else (str(DEFAULT) if DEFAULT.is_file() else '')
             self.rev.set(cfg['reverse'])
             self.topmost=cfg.get('topmost') is True
             try:

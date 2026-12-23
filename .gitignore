@@ -7,6 +7,8 @@ __pycache__/
 graphify-out/
 *.tmp
 .venv/
+/.yapi/
+/.paket-test/
 venv/
 .pytest_cache/
 *.log
