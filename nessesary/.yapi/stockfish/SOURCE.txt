@@ -1,0 +1,3 @@
+Stockfish 19 - GPLv3 - https://github.com/official-stockfish/Stockfish/tree/sf_19
+Source and build scripts included. Embedded network: use the UCI export_net command
+or https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue

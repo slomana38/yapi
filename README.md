@@ -1,18 +1,14 @@
-# [⬇ Yapı.exe indir](https://github.com/slomana38/yapi/raw/refs/heads/main/Yap%C4%B1.exe)
+# [⬇ Yapı Windows x64 ZIP indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
 
 <p align="center">
-  <img src="Di%C4%9Fer%20%C5%9Feyler/assets/yapi.png" width="88" alt="Yapı logosu">
+  <img src="nessesary/assets/yapi.png" width="88" alt="Yapı logosu">
 </p>
 
-GitHub dosyayı `Yapı.exe` adıyla indirir. Uygulamayı çalıştırmak için yalnızca bu dosya yeterlidir. Çift tıklayıp çalıştırın. Kurulum ve Python gerektirmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır. `Diğer şeyler` klasörü kaynak kodları ve geliştirme dosyalarını içerir.
+ZIP içeriğinin tamamını bir klasöre çıkarın. `Yapı.exe` dosyasına çift tıklayın. Yanındaki `nessesary` klasörü zorunludur. Başlatıcı Python ve Stockfish'i doğrudan `nessesary/.yapi/python` ve `nessesary/.yapi/stockfish` içinden çalıştırır. Kurulum ve Python'u elle kurmanız gerekmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır.
 
 > Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
 
 Windows üzerinde çalışan yerel satranç analiz uygulaması. Ekrandaki tahtayı okur, yerel Stockfish motoruyla UCI üzerinden analiz eder. Hamleyi siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı kullanmaz.
-
-## ZIP ile açılış (alternatif)
-
-[Windows x64 ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip). ZIP içeriğinin tamamını bir klasöre çıkarın ve `Diğer şeyler/Baslat.cmd` dosyasına çift tıklayın. İlk açılışta Windows PowerShell, paketlerdeki yerel dosyaları .yapi klasörüne çıkarır. Ağ bağlantısı ve sistem kurulumu gerekmez. Python’u elle kurmanız gerekmez.
 
 ## Kullanım
 
@@ -29,7 +25,7 @@ Turuncu kareler belirsizdir. Tahtayı açığa çıkarın veya düzeltme pencere
 
 Üstte tut düğmesi ana pencereyi diğer pencerelerin üzerinde tutar. Açıkken düğme işaretlenir. Tercih anında kaydedilir ve sonraki açılışta geri yüklenir. İzleme devam ederken de değiştirilebilir.
 
-Ayarlar altında Motor seç ile başka bir yerel Stockfish .exe dosyası gösterebilirsiniz. Varsayılan motor uygulama klasöründeki `.yapi/stockfish/stockfish-windows-x86-64-universal.exe` dosyasıdır. Kaydedilmiş motor yolu mevcutsa o tercih korunur.
+Ayarlar altında Motor seç ile başka bir yerel Stockfish .exe dosyası gösterebilirsiniz. Varsayılan motor `nessesary/.yapi/stockfish/stockfish-windows-x86-64-universal.exe` dosyasıdır. Kaydedilmiş motor yolu mevcutsa o tercih korunur.
 
 Tam güç seçeneği motorun güç sınırlamasını kaldırır. Varsayılan analiz süresi 700 ms, iş parçacığı sayısı 1’dir. Seviye 0–20 ve Hedef Elo 1320–3190 seçenekleri gücü sınırlar. Hedef Elo değeri bu bilgisayarda ölçülmüş bir derecelendirme değildir. Seviye ve Elo modlarında toplam sürenin son dörtte biri seçilen hamlenin puanını tam güçle kontrol etmek için kullanılır. Gösterilen puan seçilen hamleye aittir.
 
@@ -43,6 +39,6 @@ ayarlar.json seçilen alanı, yönü ve motor yolunu saklar. sablon.npy her site
 
 ## Lisanslar
 
-Stockfish lisansı `Diğer şeyler/paketler/stockfish.zip` içindeki Copying.txt ve kaynak kod `src` klasöründedir. Python lisansı `Diğer şeyler/paketler/python.zip` içindeki LICENSE.txt dosyasındadır. Bağımlılık lisansları ilgili paketlerin içinde bulunur.
+Stockfish lisansı `nessesary/.yapi/stockfish/Copying.txt`, kaynak kodu `nessesary/.yapi/stockfish/src` altındadır. Python lisansı `nessesary/.yapi/python/LICENSE.txt` dosyasındadır. Bağımlılık lisansları Python paketleri içinde bulunur.
 
 

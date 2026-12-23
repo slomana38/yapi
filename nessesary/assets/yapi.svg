@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Yapı</title>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#111B31" stroke="#304162" stroke-width="3"/>
+  <path fill="#E9BC54" d="M24 23H42V39H54V23H74V39H86V23H104V49L92 61L96 89H32L36 61L24 49Z"/>
+  <path fill="#C99935" d="M64 64L104 39V49L92 61L96 89H64Z"/>
+  <path fill="#111B31" d="M30 48H47L64 60L81 48H98L70 70V89H58V70Z"/>
+  <path fill="#E9BC54" d="M30 95H98L105 104V108H23V104Z"/>
+  <path fill="#C99935" d="M64 95H98L105 104V108H64Z"/>
+</svg>
