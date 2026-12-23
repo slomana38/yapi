@@ -1,12 +1,10 @@
+# [⬇ Yapı.exe indir](https://github.com/slomana38/yapi/raw/refs/heads/main/Yap%C4%B1.exe)
+
 <p align="center">
-  <img src="assets/yapi.png" width="88" alt="Yapı logosu">
+  <img src="Di%C4%9Fer%20%C5%9Feyler/assets/yapi.png" width="88" alt="Yapı logosu">
 </p>
 
-# Yapı
-
-**[Yapı.exe indir · Windows x64](https://github.com/slomana38/yapi/releases/latest/download/Yapi.exe)**
-
-GitHub dosyayı `Yapi.exe` adıyla indirir. Çift tıklayıp çalıştırın. Kurulum ve Python gerektirmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır.
+GitHub dosyayı `Yapı.exe` adıyla indirir. Uygulamayı çalıştırmak için yalnızca bu dosya yeterlidir. Çift tıklayıp çalıştırın. Kurulum ve Python gerektirmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır. `Diğer şeyler` klasörü kaynak kodları ve geliştirme dosyalarını içerir.
 
 > Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
 
@@ -14,7 +12,7 @@ Windows üzerinde çalışan yerel satranç analiz uygulaması. Ekrandaki tahtay
 
 ## ZIP ile açılış (alternatif)
 
-[Windows x64 ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip). ZIP içeriğinin tamamını bir klasöre çıkarın ve Baslat.cmd dosyasına çift tıklayın. İlk açılışta Windows PowerShell, paketlerdeki yerel dosyaları .yapi klasörüne çıkarır. Ağ bağlantısı ve sistem kurulumu gerekmez. Python’u elle kurmanız gerekmez.
+[Windows x64 ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip). ZIP içeriğinin tamamını bir klasöre çıkarın ve `Diğer şeyler/Baslat.cmd` dosyasına çift tıklayın. İlk açılışta Windows PowerShell, paketlerdeki yerel dosyaları .yapi klasörüne çıkarır. Ağ bağlantısı ve sistem kurulumu gerekmez. Python’u elle kurmanız gerekmez.
 
 ## Kullanım
 
@@ -45,6 +43,6 @@ ayarlar.json seçilen alanı, yönü ve motor yolunu saklar. sablon.npy her site
 
 ## Lisanslar
 
-Stockfish lisansı `paketler/stockfish.zip` içindeki Copying.txt ve kaynak kod `src` klasöründedir. Python lisansı `paketler/python.zip` içindeki LICENSE.txt dosyasındadır. Bağımlılık lisansları ilgili paketlerin içinde bulunur.
+Stockfish lisansı `Diğer şeyler/paketler/stockfish.zip` içindeki Copying.txt ve kaynak kod `src` klasöründedir. Python lisansı `Diğer şeyler/paketler/python.zip` içindeki LICENSE.txt dosyasındadır. Bağımlılık lisansları ilgili paketlerin içinde bulunur.
 
 
