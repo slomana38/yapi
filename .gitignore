@@ -9,6 +9,8 @@ graphify-out/
 .venv/
 /.yapi/
 /.paket-test/
+/dist/
+/.exe-build/
 venv/
 .pytest_cache/
 *.log

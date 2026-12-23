@@ -1,5 +1,6 @@
 ﻿import ctypes
 import json
+import os
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -14,8 +15,10 @@ from izleme import (direction, continuation, last_move, infer_transition,
 from motor import Engine, DEFAULT
 
 ROOT=Path(__file__).resolve().parent
-CONFIG=ROOT/'ayarlar.json'
-REF=ROOT/'sablon.npy'
+EXE_DATA=os.environ.get('YAPI_EXE_DATA')
+DATA=Path(EXE_DATA).resolve() if EXE_DATA else ROOT
+CONFIG=DATA/'ayarlar.json'
+REF=DATA/'sablon.npy'
 from arayuz import View, BG, INK, ACCENT, WARN, DIM, PANEL, HOVER, GLYPH, paint
 from motor import Settings
 from dataclasses import asdict
@@ -101,7 +104,8 @@ class App(View):
         paint(self.canvas,self.preview,self.rev.get(),self.errors)
 
     def save(self,refresh=True):
-        data=dict(box=self.box,path=self.path,reverse=self.rev.get(),engine=asdict(self.settings),topmost=self.topmost)
+        path='' if EXE_DATA and self.path and Path(self.path)==DEFAULT else self.path
+        data=dict(box=self.box,path=path,reverse=self.rev.get(),engine=asdict(self.settings),topmost=self.topmost)
         temp=CONFIG.with_suffix('.tmp')
         temp.write_text(json.dumps(data,indent=2),encoding='utf8')
         temp.replace(CONFIG)
@@ -646,6 +650,10 @@ class App(View):
 
 
 if __name__=='__main__':
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('Yapi.Satranc.Windows')
+    except (AttributeError,OSError):
+        pass
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(2)
     except Exception:
