@@ -48,7 +48,7 @@ class Themes(unittest.TestCase):
     def feed(self,board):
         a=self.app
         a.grab=lambda:wood(squares(render(board,a.rev.get()),a.rev.get()))
-        for _ in range(3):
+        for _ in range(6):
             a.scan()
 
     def test_new_theme_calibrates_and_is_remembered(self):
@@ -64,14 +64,27 @@ class Themes(unittest.TestCase):
         self.assertIs(a.reader,self.green)
         p=dict(Position().moves())['e2e4']
         self.feed(p.board)
-        self.assertIsNot(a.reader,self.green)
+        self.assertIsNot(a.palette_reader or a.reader,self.green)
         self.assertEqual(a.pos.board,p.board)
 
-    def test_unknown_theme_midgame_warns(self):
+    def test_new_palette_midgame_is_recognized(self):
         a=self.app
         p=dict(Position().moves())['e2e4']
         self.feed(p.board)
-        self.assertEqual(len(a.readers),1)
+        self.assertFalse(a.paused)
+        self.assertEqual(a.pos.board,p.board)
+        self.assertIsNotNone(a.palette_reader)
+
+    def test_unknown_piece_set_midgame_warns(self):
+        a=self.app
+        p=dict(Position().moves())['e2e4']
+        def obscured():
+            frame=wood(squares(render(p.board,a.rev.get()),a.rev.get()))
+            frame[16:40,5:43,5:43]=[180,30,180]
+            return frame
+        a.grab=obscured
+        for _ in range(4):
+            a.scan()
         self.assertTrue(a.paused)
         self.assertIn('başlangıç dizilimini',a.status.cget('text'))
 

@@ -47,6 +47,8 @@ class SettingsTest(unittest.TestCase):
                         return next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel))
                     w=open_dialog()
                     click(w,'Hedef Elo')
+                    next(c for c in controls(w) if isinstance(c,tk.ttk.Checkbutton)
+                         and 'Tam güç hamlesini göster' in c['text']).invoke()
                     items={c.winfo_name():c for c in controls(w) if isinstance(c,tk.Spinbox)}
                     elo,ms,threads=(items[k] for k in ('elo','ms','threads'))
                     for item,value in [(elo,1660),(ms,50),(threads,min(2,MAX_THREADS))]:
@@ -58,7 +60,7 @@ class SettingsTest(unittest.TestCase):
                     ms.insert(0,'550')
                     click(w,'Kaydet')
                     data=json.loads(cfg.read_text())
-                    self.assertEqual(data.pop('engine'),dict(mode='elo',skill=20,elo=1660,ms=550,threads=min(2,MAX_THREADS)))
+                    self.assertEqual(data.pop('engine'),dict(mode='elo',skill=20,elo=1660,ms=550,threads=min(2,MAX_THREADS),show_full=True))
                     self.assertIs(data.pop('topmost'),False)
                     self.assertEqual(data,base)
                     self.assertIn('GÜÇ SINIRLI',app.mode_label['text'])
@@ -70,6 +72,7 @@ class SettingsTest(unittest.TestCase):
                     w.update()
                     click(w,'Kaydet')
                     self.assertEqual(app.settings.skill,3)
+                    self.assertTrue(app.settings.show_full)
                     self.assertIn('3/20',app.mode_label['text'])
                     self.assertEqual(app.mode_label['fg'],ui['WARN'])
                     w=open_dialog()
