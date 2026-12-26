@@ -1,4 +1,4 @@
-﻿import ctypes
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -19,9 +19,9 @@ EXE_DATA=os.environ.get('YAPI_EXE_DATA')
 DATA=Path(EXE_DATA).resolve() if EXE_DATA else ROOT
 CONFIG=DATA/'ayarlar.json'
 REF=DATA/'sablon.npy'
-from arayuz import View, BG, INK, ACCENT, WARN, DIM, PANEL, HOVER, GLYPH, paint
+from arayuz import View, BG, INK, ACCENT, WARN, DIM, PANEL, HOVER, GLYPH, HEAD, FULL_MOVE, LIMITED_MOVE, paint
 from motor import Settings
-from dataclasses import asdict
+from dataclasses import asdict, replace
 NAMES=dict(zip('kqrbnp',['Şah','Vezir','Kale','Fil','At','Piyon']))
 USER=ctypes.windll.user32
 
@@ -37,6 +37,12 @@ class App(View):
         self.settings=Settings()
         self.box=self.reader=self.engine=self.pos=self.frame=None
         self.readers=[]
+        self.comparison_engine=None
+        self.comparison=None
+        self.primary=None
+        self.theme_frame=None
+        self.rejected_theme=None
+        self.palette_reader=None
         self.path=str(DEFAULT) if DEFAULT.exists() else ''
         self.rev=tk.BooleanVar()
         self.topmost=False
@@ -132,7 +138,9 @@ class App(View):
         self.token+=1
         self.active=False
         self.evaluation()
-        self.best.config(text='Hamle bekleniyor')
+        self.primary=self.comparison=None
+        self.best.config(text='Hamle bekleniyor',fg=INK,font=self.font(22,family=HEAD))
+        self.score.config(fg=DIM)
         self.score.config(text='Değerlendirme beyaz açısından')
         self.refresh()
 
@@ -140,8 +148,11 @@ class App(View):
         if self.engine:
             e,self.engine=self.engine,None
             e.close()
+        if self.comparison_engine:
+            engine,self.comparison_engine=self.comparison_engine,None
+            engine.close()
         self.paused=False
-        self.cached=None
+        self.cached=self.theme_frame=self.rejected_theme=None
         self.hide_question()
         self.clear()
         self.say('Durduruldu. Ekran okunmuyor.')
@@ -250,19 +261,30 @@ class App(View):
         if flip:
             self.rev.set(not self.rev.get())
         self.reader=reader
+        self.palette_reader=None
         self.cached=None
         self.save()
 
     def switch_theme(self,frame):
-        """Another site or theme: try saved templates, then a visible starting position."""
-        for r in self.readers[1:]:
-            if len(r.read(frame)[1])<=8:
-                self.store_templates(r,False)
-                return True
+        """Use a verified opening, a known set, or the same pieces on new square colors."""
         try:
             self.store_templates(*self.templates(frame))
+            return True
         except ValueError:
+            pass
+        matches=[]
+        for reader in self.readers:
+            for candidate in (reader.recolor(frame),reader if reader is not self.reader else None):
+                if candidate is None:
+                    continue
+                board,errors=candidate.read(frame)
+                if not errors and board.count('K')==board.count('k')==1:
+                    if valid_turns(board) or (self.automatic and valid_turns(board[::-1])):
+                        matches.append((candidate,board))
+        if not matches or len({board for _,board in matches})!=1:
             return False
+        self.palette_reader=matches[0][0]
+        self.cached=None
         return True
 
     def calibrate(self):
@@ -308,6 +330,8 @@ class App(View):
         if not Path(self.path).is_file():
             return self.say('Ayarlar → Motor seç ile Stockfish .exe dosyasını gösterin.',True)
         self.engine=Engine(self.path,self.settings)
+        if self.settings.show_full and self.settings.limited:
+            self.comparison_engine=Engine(self.path,replace(self.settings,mode='full'))
         self.update_controls()
         self.last=None
         self.say('İki tutarlı görüntü bekleniyor…')
@@ -405,19 +429,41 @@ class App(View):
         if self.cached is not None and np.array_equal(frame,self.cached[0]):
             raw,errors=self.cached[1:]
         else:
-            raw,errors=self.reader.read(frame)
+            raw,errors=(self.palette_reader or self.reader).read(frame)
             self.cached=(frame,raw,errors)
-        if len(errors)>8:
-            if self.switch_theme(frame):
-                self.cached=self.last=None
+        if errors:
+            previous=self.theme_frame
+            self.theme_frame=frame
+            if (previous is None or not np.array_equal(previous,frame)) and len(errors)>8:
+                self.pause_view()
+                return self.say('Tahta görünümü değişti. Sabit görüntü bekleniyor…')
+            if previous is not None and np.array_equal(previous,frame) and (
+                    self.rejected_theme is None or not np.array_equal(self.rejected_theme,frame)):
+                self.rejected_theme=frame
+                changed=self.switch_theme(frame)
+            else:
+                changed=False
+            if changed:
+                self.rejected_theme=self.theme_frame=self.last=None
                 return self.say('Tahta teması tanındı. Konum okunuyor…')
-            self.pause_view()
-            return self.say('Taşlar tanınmadı. Tahta örtülüyse görünür yapın; yeni bir site veya temaysa bir kez başlangıç dizilimini açın.',True)
+            if len(errors)>8:
+                self.pause_view()
+                return self.say('Yeni taş seti okunamadı. Standart başlangıç dizilimini gösterin; kalibrasyon otomatik yapılır.',True)
+        else:
+            self.theme_frame=None
         errors=list(errors)
-        if not errors and self.automatic and direction(raw,self.pos):
+        orientation=direction(raw,self.pos) if not errors and self.automatic else False
+        if orientation is None:
+            normal=bool(valid_turns(raw))
+            reversed_ok=bool(valid_turns(raw[::-1]))
+            if normal!=reversed_ok:
+                orientation=reversed_ok
+        if orientation:
             raw=raw[::-1]
             frame=frame[::-1]
             self.rev.set(not self.rev.get())
+            self.manual={}
+            self.last=None
             self.cached=(frame,raw,[])
             self.update_controls()
         board=list(raw)
@@ -427,7 +473,7 @@ class App(View):
                 if i in errors:
                     errors.remove(i)
         board=''.join(board)
-        lit=self.reader.highlights(frame) if not errors and (not self.pos or self.pos.board!=board) else ()
+        lit=(self.palette_reader or self.reader).highlights(frame) if not errors and (not self.pos or self.pos.board!=board) else ()
         # Do not restart a completed analysis when the last move tint fades.
         stable=self.last is not None and self.last[:2]==(board,tuple(errors)) and (
             self.last[2]==lit or (self.pos is not None and board==self.pos.board))
@@ -448,6 +494,11 @@ class App(View):
             self.turn.config(text='Konum doğrulanmadı')
             return self.say('Belirsiz kareler · '+', '.join(map(name,errors[:7]))+'. Taşları düzelt ile kontrol edin.',True)
         self.preview,self.errors=board,[]
+        if orientation is None and (not self.pos or continuation(self.pos,board) is None):
+            self.hide_question()
+            self.clear()
+            self.turn.config(text='Tahta yönü belirsiz')
+            return self.say('Oto yön bu konumda belirsiz. Yön düğmesiyle alttaki tarafı seçin.',True)
         if not self.pos or board!=self.pos.board:
             source=self.pos or Position()
             path=continuation(source,board)
@@ -473,7 +524,14 @@ class App(View):
                 return self.say('Yasal hamle yok.')
             self.best.config(text='Hesaplanıyor…')
             self.say('Stockfish çalışıyor. Tahtayı görünür tutun.')
-            self.engine.submit((self.token,self.origin,self.history.copy(),self.pos.white))
+            job=(self.token,self.origin,self.history.copy(),self.pos.white)
+            self.engine.submit(job)
+            if self.comparison_engine:
+                self.comparison_engine.submit(job)
+        if self.comparison_engine:
+            self.read_comparison(board)
+            if not self.engine:
+                return
         while True:
             try:
                 token,result,error=self.engine.results.get_nowait()
@@ -490,6 +548,10 @@ class App(View):
             m,kind,n,depth=result
             if not any(m==v[0] for v in self.next.values()):
                 return self.say('Motor hamlesi konumla uyuşmadı.',True)
+            if self.comparison_engine:
+                self.primary=result
+                self.show_comparison(board)
+                continue
             piece=NAMES[self.pos.board[index(m[:2])].lower()]
             suffix=' = '+NAMES[m[4]] if len(m)>4 else ''
             self.best.config(text=f'{piece}  {m[:2]} → {m[2:4]}'+suffix)
@@ -509,6 +571,44 @@ class App(View):
             if not hint and self.recovered:
                 hint='Tahtadan tanındı. Önceki tekrarlar ve 50 hamle sayacı bilinmiyor.'
             self.say(hint or ('Beyaz için öneri' if self.pos.white else 'Siyah için öneri'))
+
+    def read_comparison(self,board):
+        while True:
+            try:
+                token,result,error=self.comparison_engine.results.get_nowait()
+            except queue.Empty:
+                return
+            if error:
+                self.stop()
+                self.say('Tam güç analizi durdu. '+error,True)
+                return
+            if token==self.token and any(result[0]==m for m,_ in self.next.values()):
+                self.comparison=result
+                self.show_comparison(board)
+
+    def show_comparison(self,board):
+        def describe(result):
+            move,kind,score,_=result
+            if kind=='mate':
+                value=('Beyaz' if score>0 else 'Siyah')+f' mat {abs(score)}'
+            elif kind:
+                value=(kind+' ' if kind in ('≥','≤') else '')+f'{score/100:+.2f}'.replace('.',',')
+            else:
+                value='Puan yok'
+            promotion='='+NAMES[move[4]] if len(move)>4 else ''
+            return f'{move[:2]} → {move[2:4]}{promotion}   {value}'
+
+        self.best.config(text='Tam güç · '+(describe(self.comparison) if self.comparison else 'Hesaplanıyor…'),
+                         font=self.font(14,True),fg=FULL_MOVE)
+        self.score.config(text='Sınırlı · '+(describe(self.primary) if self.primary else 'Hesaplanıyor…'),
+                          fg=LIMITED_MOVE)
+        if self.primary and self.comparison:
+            paint(self.canvas,board,self.rev.get(),move=self.primary[0],comparison=self.comparison[0])
+            if self.comparison[1] in ('cp','mate'):
+                self.evaluation(*self.comparison[1:3])
+            side='Beyaz' if self.pos.white else 'Siyah'
+            same=' İki mod aynı hamleyi seçti.' if self.primary[0]==self.comparison[0] else ''
+            self.say(side+' için öneriler. Puanlar beyaz açısından.'+same)
 
     def accept_turn(self):
         p=self.pos
@@ -533,7 +633,7 @@ class App(View):
 
     def help(self):
         self.stop()
-        messagebox.showinfo('Kullanım','1. Tahtayı tamamen görünür tutun. Tahta seç ile tahtanın üstüne tıklayın; kenarlar otomatik bulunur.\n\n2. Yön otomatik algılanır. İlk kullanımda başlangıç dizilimini açın. Gerekirse yön düğmesiyle elle seçin.\n\n3. Yapıyı başlat’a basın. Oyun ortasında son hamle vurgusu okunur. Gerekirse sırayı ve hakları tahtanın altından onaylayın. Mercan renkli kareler belirsizdir.\n\nPuan beyaz açısındandır. İşaretli kareler ve ok öneridir. Ayarlar ile motor gücünü, süreyi ve işlemci kullanımını değiştirebilirsiniz. Uygulama hamle yapmaz. Chess.com ve Lichess gibi farklı temalar ayrı kaydedilir ve otomatik seçilir; yeni bir temada bir kez başlangıç dizilimini açmanız yeterlidir. Yalnızca motor desteğine izin verilen çalışmalarda kullanın.\n\nKaybedersen suç yapının değil.')
+        messagebox.showinfo('Kullanım','1. Tahtayı tamamen görünür tutun. Tahta seç ile tahtanın üstüne tıklayın; kenarlar otomatik bulunur.\n\n2. Yön otomatik algılanır. İlk kullanımda başlangıç dizilimini açın. Gerekirse yön düğmesiyle elle seçin.\n\n3. Yapıyı başlat’a basın. Oyun ortasında son hamle vurgusu okunur. Gerekirse sırayı ve hakları tahtanın altından onaylayın. Mercan renkli kareler belirsizdir.\n\nPuan beyaz açısındandır. İşaretli kareler ve ok öneridir. Ayarlar’da Tam güç hamlesini göster seçeneği, sınırlı hamleyi kırmızı ve tam güç hamlesini yeşil gösterir. Sıradaki taraf için iki ayrı analiz çalışır. Uygulama hamle yapmaz. Chess.com ve Lichess gibi farklı temalar ayrı kaydedilir ve otomatik seçilir; yeni bir taş setinde standart başlangıç dizilimini bir kez gösterin. Yapı şablonu otomatik öğrenir. Yalnızca motor desteğine izin verilen çalışmalarda kullanın.\n\nKaybedersen suç yapının değil.')
 
 
     def edit(self):

@@ -1,4 +1,4 @@
-﻿"""Native Windows controls and board rendering."""
+"""Native Windows controls and board rendering."""
 from functools import lru_cache
 from pathlib import Path
 import tkinter as tk
@@ -37,9 +37,13 @@ def piece_image(piece,cell):
     return im.resize((cell,cell),Image.Resampling.LANCZOS)
 
 
-def paint(canvas,board,reverse,errors=(),move=''):
+FULL_MOVE='#78dba4'
+LIMITED_MOVE='#ff8b87'
+
+
+def paint(canvas,board,reverse,errors=(),move='',comparison=''):
     cell=int(canvas['width'])//8
-    key=(board,reverse,tuple(errors),move,cell)
+    key=(board,reverse,tuple(errors),move,comparison,cell)
     if getattr(canvas,'board_key',None)==key:
         return
     size=cell*8
@@ -51,7 +55,7 @@ def paint(canvas,board,reverse,errors=(),move=''):
         x,y=j%8*cell,j//8*cell
         dark=(j%8+j//8)%2
         color=('#c7c3b8','#63718c')[dark]
-        if name(i) in (move[:2],move[2:4]):
+        if move and not comparison and name(i) in (move[:2],move[2:4]):
             color='#c29b38' if name(i)==move[2:4] else '#a3812b'
         if i in errors:
             color=WARN
@@ -67,20 +71,27 @@ def paint(canvas,board,reverse,errors=(),move=''):
     canvas.image=ImageTk.PhotoImage(im,master=canvas)
     canvas.delete('all')
     canvas.create_image(0,0,anchor='nw',image=canvas.image)
-    if move:
+    arrows=((move,LIMITED_MOVE),(comparison,FULL_MOVE)) if comparison else ((move,BG),)
+    for n,(arrow,color) in enumerate(arrows):
+        if not arrow:
+            continue
         # Keep the centres clear so both pieces remain legible on captures.
         from konum import index
         import math
-        a,b=index(move[:2]),index(move[2:4])
+        a,b=index(arrow[:2]),index(arrow[2:4])
         if reverse:
             a,b=63-a,63-b
         x,y=(a%8+.5)*cell,(a//8+.5)*cell
         dx,dy=(b%8-a%8)*cell,(b//8-a//8)*cell
         ratio=cell/math.hypot(dx,dy)
         start=.34*ratio
-        end=1-(.32 if board[index(move[2:4])]!='.' else .06)*ratio
+        end=1-(.32 if board[index(arrow[2:4])]!='.' else .06)*ratio
+        if comparison and move[:4]==comparison[:4]:
+            offset=cell*.08*(1 if n else -1)
+            length=math.hypot(dx,dy)
+            x,y=x-dy/length*offset,y+dx/length*offset
         canvas.create_line(x+start*dx,y+start*dy,x+end*dx,y+end*dy,
-            fill=BG,width=max(2,round(cell*.065)),capstyle='round',
+            fill=color,width=max(2,round(cell*.065)),capstyle='round',
             arrow='last',arrowshape=(cell*.16,cell*.21,cell*.105))
     canvas.board_key=key
 
@@ -321,6 +332,7 @@ class View:
         tk.Frame(body,width=width,height=1,bg=LINE).pack(pady=(px(6),0))
         self.label(row(20,8),'Oyun gücü',13,DIM,True).pack(side='left')
         mode=tk.StringVar(win,self.settings.mode)
+        show_full=tk.BooleanVar(win,self.settings.show_full)
         path=tk.StringVar(win,self.path)
         values={k:tk.StringVar(win,str(getattr(self.settings,k))) for k in RANGES}
         tabs=row(36)
@@ -387,6 +399,8 @@ class View:
                  'skill':'20 altında motor bilerek hata yapabilir ve daha zayıf hamleler seçebilir.',
                  'elo':'Hedef Elo yaklaşık bir değerdir. Bu bilgisayarda ölçülmüş bir derece değildir.'}[key])
         select(mode.get())
+        ttk.Checkbutton(row(28),text='Tam güç hamlesini göster (güç sınırlıyken)',
+                        variable=show_full).pack(side='left')
         self.line(body)
         field('ms','Düşünme süresi (ms)')
         field('threads','İş parçacığı sayısı')
@@ -425,7 +439,7 @@ class View:
                     return
                 data[key]=int(s)
             old=self.settings,self.path
-            self.settings,self.path=Settings(mode=mode.get(),**data),path.get()
+            self.settings,self.path=Settings(mode=mode.get(),show_full=show_full.get(),**data),path.get()
             try:
                 self.save()
             except OSError:
@@ -437,6 +451,7 @@ class View:
         def defaults():
             for k,v in values.items():
                 v.set(str(getattr(Settings(),k)))
+            show_full.set(Settings().show_full)
             select('full')
             msg.config(text='')
         footer=row(39)

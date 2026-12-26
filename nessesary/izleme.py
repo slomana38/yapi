@@ -32,16 +32,20 @@ def direction(board,pos):
     if board.count('K')!=1 or board.count('k')!=1:
         return None
     for source in ([pos,Position()] if pos else [Position()]):
-        for flip,candidate in ((False,board),(True,board[::-1])):
-            if continuation(source,candidate) is not None:
-                return flip
-    # This fallback only orients the editor. It never infers turn or rights.
-    if pos is None:
-        for flip,candidate in ((False,board),(True,board[::-1])):
-            if (candidate.index('K')>=48 and candidate.index('k')<16
-                    and candidate[32:].count('P')>=4 and candidate[:32].count('p')>=4):
-                return flip
-    return None
+        matches=[flip for flip,candidate in ((False,board),(True,board[::-1]))
+                 if continuation(source,candidate) is not None]
+        if matches:
+            return matches[0] if len(matches)==1 else None
+    # A new game can already be beyond the two-ply search. Only use early-game
+    # evidence when both kings and pawn majorities agree.
+    matches=[]
+    for flip,candidate in ((False,board),(True,board[::-1])):
+        if (candidate.index('K')>=48 and candidate.index('k')<16
+                and candidate[32:].count('P')>=4 and candidate[:32].count('p')>=4
+                and candidate[32:].count('P')>candidate[:32].count('P')
+                and candidate[:32].count('p')>candidate[32:].count('p')):
+            matches.append(flip)
+    return matches[0] if len(matches)==1 else None
 
 
 def possible_rights(board):

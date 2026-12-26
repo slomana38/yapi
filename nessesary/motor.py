@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass
+from dataclasses import dataclass
 import os
 from pathlib import Path
 import queue
@@ -21,8 +21,11 @@ class Settings:
     elo: int=1800
     ms: int=700
     threads: int=1
+    show_full: bool=False
 
     def __post_init__(self):
+        if type(self.show_full) is not bool:
+            raise ValueError('Tam güç gösterimi açık veya kapalı olmalı.')
         if self.mode not in MODES:
             raise ValueError('Güç modunu seçin.')
         for key,(low,high) in RANGES.items():
@@ -33,6 +36,10 @@ class Settings:
     @property
     def title(self):
         return {'full':'Tam güç','skill':f'Seviye {self.skill}/20','elo':f'{self.elo} Elo'}[self.mode]
+
+    @property
+    def limited(self):
+        return self.mode=='elo' or (self.mode=='skill' and self.skill<20)
 
     def options(self):
         options={'Threads':self.threads,'Skill Level':self.skill if self.mode=='skill' else 20,

@@ -1,4 +1,5 @@
-﻿import numpy as np
+from copy import copy
+import numpy as np
 from PIL import Image
 from konum import START
 
@@ -137,6 +138,19 @@ class Reader:
         # Exclude the red check glow and selected red squares.
         ids=np.flatnonzero((yellow|green)&(change[:,0]-change[:,1]<38))
         return tuple(int(i) for i in ids) if len(ids)==2 else ()
+
+    def recolor(self,a):
+        # Identify the two square backgrounds independently of the pieces.
+        bg=np.median(a[:,EDGE],axis=1)
+        parity=(np.arange(64)//8+np.arange(64)%8)%2
+        colors=np.stack([np.median(bg[parity==i],axis=0) for i in (0,1)])
+        expected=colors[parity]
+        if (np.max(abs(colors[0]-colors[1]))<18
+                or (np.max(abs(bg-expected),axis=1)>26).sum()>6):
+            return None
+        reader=copy(self)
+        reader.bg=expected
+        return reader
 
     def read(self,a):
         rgb,masks,bgs=features(a,self.noise)
