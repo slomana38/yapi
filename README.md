@@ -1,44 +1,39 @@
-# [⬇ Yapı Windows x64 ZIP indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
+# [⬇ Yapı 1.2.0 Windows x64 ZIP indir](https://github.com/slomana38/yapi/releases/download/v1.2.0/Yapi-Windows-x64.zip)
 
 <p align="center">
   <img src="nessesary/assets/yapi.png" width="88" alt="Yapı logosu">
 </p>
 
-ZIP içeriğinin tamamını bir klasöre çıkarın. `Yapı.exe` dosyasına çift tıklayın. Yanındaki `nessesary` klasörü zorunludur. Başlatıcı Python ve Stockfish'i doğrudan `nessesary/.yapi/python` ve `nessesary/.yapi/stockfish` içinden çalıştırır. Kurulum ve Python'u elle kurmanız gerekmez. EXE dijital olarak imzalanmamıştır. Ayarlar ve kalibrasyon `%LOCALAPPDATA%\Yapi\profil` altında saklanır.
+[Alternatif olarak main dalının ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
+
+Yapı, Windows üzerinde çalışan yerel bir satranç analiz uygulamasıdır. Ekrandaki tahtayı okur ve Stockfish ile analiz eder. Hamleleri siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı gerektirmez.
 
 > Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
 
-Windows üzerinde çalışan yerel satranç analiz uygulaması. Ekrandaki tahtayı okur, yerel Stockfish motoruyla UCI üzerinden analiz eder. Hamleyi siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı kullanmaz.
+## Açılış
+
+ZIP içeriğinin tamamını bir klasöre çıkarın. **Yapı.exe** dosyasına çift tıklayın. Yanındaki **nessesary** klasörünü birlikte tutun. Python ve Stockfish bu klasörde bulunur. EXE dijital olarak imzalanmamıştır. Ayarlar ve öğrenilen örnekler yerel kullanıcı verilerinde saklanır.
 
 ## Kullanım
 
-1. Tahta seç’e basıp tahtanın üstüne tıklayın veya kabaca sürükleyin. 8 × 8 kenarları otomatik bulunur. Bulunamazsa seçtiğiniz kare alan kullanılır.
-2. Yön Oto ile başlar. Düğmeye basıldıkça Oto → Beyaz altta → Siyah altta → Oto sırasıyla değişir.
-3. Yapıyı başlat ile izlemeyi açın. İlk şablon yoksa standart başlangıç konumu otomatik kalibre edilir. Kalibre et ile tema şablonunu yenileyebilirsiniz. Tahtayı görünür tutun.
-4. İşaretli kareler ve ok önerilen hamleyi gösterir. Değerlendirme beyaz açısından verilir. Düğme Yapıyı durdur olur. Tahta kapanırsa öneri gizlenir, görünür olduğunda izleme sürer.
-5. İlk 1–2 yarım hamle veya kaçırılan iki yarım hamle tek anlamlı biçimde belirlenebiliyorsa otomatik işlenir. Oyun ortasında FEN kopyalamanız gerekmez. Son hamle vurguları yasal hareketlerle karşılaştırılır ve sıra otomatik belirlenir.
-6. Sıra belirsizse sonraki hamleyi bekleyin veya ana pencerede Beyaz oynar / Siyah oynar seçimini yapın. Haklar belirsizse Düzelt / FEN penceresinde B beyaz ve S siyah için rok kutularını doğrulayın. Gerekirse geçerken alma hedefini girin, yoksa – bırakın. Taşları düzelt ile taşları elle düzenleyebilirsiniz. FEN kullanımı isteğe bağlıdır. Onayla sonrasında yeniden Başlat’a basın.
+1. Satranç tahtasını Chrome veya Edge'de ayrı bir pencerede açık bırakın. **Yapıyı başlat** düğmesine basın. Yapı görünen en büyük tahtayı seçmeye çalışır.
+2. Birden fazla tahta varsa **Sonraki** ile geçiş yapın. **Tahta seç** ile alanı elle belirleyebilirsiniz. Çerçeve ve mini önizleme izlenen alanı gösterir.
+3. Yapı taşları yerel olarak tanımaya çalışır. Önceden örnek kaydetmeden oyun ortasında da başlayabilir. Yeni oyunlarda yön ve sıra yeniden değerlendirilir. Gerekirse **Taşları düzelt** ile belirsiz kareleri düzeltin. **Hafıza** bölümünden yanlış öğrenilen örnekleri silebilirsiniz.
+4. Tahta yönü, sıradaki taraf, rok veya geçerken alma hakları belirsizse istenen bilgiyi doğrulayın. FEN kopyalamak zorunlu değildir. Konum doğrulanana kadar öneriler gizlenir.
+5. **Durdur** izlemeyi kapatır. Hamleleri kendiniz yapın.
 
-Turuncu kareler belirsizdir. Tahtayı açığa çıkarın veya düzeltme penceresinde taş seçip kareye tıklayın. Yeniden tanımada geçmiş tekrarlar ve 50 hamle sayacı bilinmez. ? düğmesi kısa yardımı açar.
+## Arka planda izleme
 
-## Ayarlar
+Alt+Tab ile başka uygulamaya geçebilirsiniz. Yapı seçilen pencereyi izlemeye çalışır. **Üstte tut** ana pencereyi önde tutar ve tercihi kaydeder. Pencere küçültülüp görüntü kesilirse Yapı odağı değiştirmeden arkada açmayı dener. Windows veya tarayıcı görüntü sağlamazsa pencereyi geri açmanız gerekebilir. Aynı pencerede başka sekmeye geçilirse satranç görüntüsü alınamayabilir. Görüntü geri geldiğinde konum yeniden doğrulanır.
 
-Üstte tut düğmesi ana pencereyi diğer pencerelerin üzerinde tutar. Açıkken düğme işaretlenir. Tercih anında kaydedilir ve sonraki açılışta geri yüklenir. İzleme devam ederken de değiştirilebilir.
+## Motor ayarları
 
-Ayarlar altında Motor seç ile başka bir yerel Stockfish .exe dosyası gösterebilirsiniz. Varsayılan motor `nessesary/.yapi/stockfish/stockfish-windows-x86-64-universal.exe` dosyasıdır. Kaydedilmiş motor yolu mevcutsa o tercih korunur.
-
-Tam güç seçeneği motorun güç sınırlamasını kaldırır. Varsayılan analiz süresi 700 ms, iş parçacığı sayısı 1’dir. Seviye 0–20 ve Hedef Elo 1320–3190 seçenekleri gücü sınırlar. Hedef Elo değeri bu bilgisayarda ölçülmüş bir derecelendirme değildir. Seviye ve Elo modlarında toplam sürenin son dörtte biri seçilen hamlenin puanını tam güçle kontrol etmek için kullanılır. Gösterilen puan seçilen hamleye aittir.
-
-Analiz süresi 100–30000 ms arasında ayarlanabilir. İş parçacığı sayısı 1 ile mantıksal işlemci sayısı arasındadır. Kaydet değişiklikleri uygular, Varsayılanlar başlangıç ayarlarını getirir. İzleme açıksa ayarlar kapandığında sürer.
+**Ayarlar** bölümünde yerel Stockfish dosyasını, güç modunu, analiz süresini ve iş parçacığı sayısını seçebilirsiniz. Seviye ve hedef Elo sınırlaması kullanılabilir. Hedef Elo bu bilgisayarda ölçülmüş bir güç derecesi değildir. Güç sınırlıyken **Tam güç hamlesini göster** seçeneği açılırsa tam güç hamlesi yeşil, sınırlı güç hamlesi kırmızı gösterilir. Değerlendirme beyaz açısından verilir.
 
 ## Sınırlamalar ve yerel kayıtlar
 
-Ahşap tema da kullanılabilir. Açık renkli beyaz taşlar, koyu siyah taşlar ve belirgin biçimde ayrılan iki kare rengi seçin. Şablonlar taş görsellerine, kare boyutuna ve temaya bağlıdır. Animasyon, kaplama, farklı taş setleri veya düşük çözünürlük tanımayı bozabilir. İzleme sırasında birden çok hamle kaçırılırsa konumu elle doğrulayın. Motor puanı santipiyonlardan piyona çevrilir, mat puanı ayrıca gösterilir. Tekrarlanan konumlara bağlı beraberlik geçmişi tam olarak bilinmeyebilir. Yalnızca motor kullanımına izin verilen ortamlarda kullanın.
-
-ayarlar.json seçilen alanı, yönü ve motor yolunu saklar. sablon.npy her site/tema için başlangıç diziliminden alınan kare ve taş görüntülerini ayrı ayrı saklar (en fazla 6). İlk kullanımda standart başlangıç konumunda kalibrasyon gerekir. Tahta tanınmazsa kayıtlı temalar otomatik denenir. Uygulamayı kapatmak izlemeyi ve motoru durdurur.
+Her taş setinde otomatik tanıma garanti edilemez. Animasyonlar, kaplamalar, düşük çözünürlük veya bilinmeyen taş şekilleri düzeltme gerektirebilir. Tek görüntüden hamle sırası ve özel haklar her zaman belirlenemez. Kaybolan hamle geçmişi nedeniyle tekrar ve 50 hamle sayacı tam bilinmeyebilir. Windows ekran yakalama izni isteyebilir. Motoru yalnızca kullanımına izin verilen ortamlarda çalıştırın.
 
 ## Lisanslar
 
 Stockfish lisansı `nessesary/.yapi/stockfish/Copying.txt`, kaynak kodu `nessesary/.yapi/stockfish/src` altındadır. Python lisansı `nessesary/.yapi/python/LICENSE.txt` dosyasındadır. Bağımlılık lisansları Python paketleri içinde bulunur.
-
-

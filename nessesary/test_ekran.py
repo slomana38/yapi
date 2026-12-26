@@ -102,7 +102,7 @@ class Test(unittest.TestCase):
             app.box=[0,0,616,616]
             app.reader=Reader(squares(render(START),False))
             app.path=str(DEFAULT)
-            app.grab=lambda:squares(render(START),False)
+            app.capture=lambda:squares(render(START),False)
             app.start()
             def wait_result():
                 end=time.monotonic()+14
@@ -113,33 +113,37 @@ class Test(unittest.TestCase):
                     time.sleep(.12)
                 self.fail(app.status.cget('text'))
             wait_result()
-            app.grab=lambda:squares(render(START,unknown=5),False)
+            app.capture=lambda:squares(render(START,unknown=5),False)
             app.scan()
             self.assertNotIn('→',app.best.cget('text'))
             p=dict(Position().moves())['e2e4']
-            app.grab=lambda:squares(render(p.board,lit=[36,52]),False)
+            app.capture=lambda:squares(render(p.board,lit=[36,52]),False)
             wait_result()
             self.assertEqual(app.pos,p)
             self.assertFalse(app.pos.white)
             q=dict(dict(p.moves())['c7c5'].moves())['g1f3']
-            app.grab=lambda:squares(render(q.board),False)
+            app.capture=lambda:squares(render(q.board),False)
             app.scan()
             app.scan()
             self.assertNotIn('→',app.best.cget('text'))
             self.assertEqual(app.pos,q)
             self.assertEqual(app.history,['e2e4','c7c5','g1f3'])
             wait_result()
-            app.grab=lambda:None
+            app.capture=lambda:app.lost('Pencere kapalı')
             app.scan()
             self.assertTrue(app.paused)
             self.assertEqual(app.pos,q)
             self.assertNotIn('→',app.best.cget('text'))
-            app.grab=lambda:squares(render(q.board,True),app.rev.get())
+            app.capture=lambda:squares(render(q.board,True),app.rev.get())
             wait_result()
             self.assertTrue(app.rev.get())
             self.assertFalse(app.paused)
             self.assertEqual(app.pos,q)
-            app.grab=lambda:squares(render(p.board,True),app.rev.get())
+            # A new position beyond the automatic two-ply opening path needs confirmation.
+            fresh=Position()
+            for move in ('d2d4','d7d5','c2c4'):
+                fresh=dict(fresh.moves())[move]
+            app.capture=lambda:squares(render(fresh.board,True),app.rev.get())
             app.scan()
             app.scan()
             self.assertIsNotNone(app.question)

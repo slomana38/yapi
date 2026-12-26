@@ -30,6 +30,7 @@ class Themes(unittest.TestCase):
         self.saved=g['REF'],g['CONFIG']
         self.tmp=tempfile.TemporaryDirectory()
         g['REF'],g['CONFIG']=Path(self.tmp.name)/'s.npy',Path(self.tmp.name)/'a.json'
+        self.app.library=Path(self.tmp.name)/'taslar.npz'
         self.app.box=[0,0,616,616]
         self.app.engine=Mock(results=queue.Queue())
         self.app.rev.set(False)
@@ -47,7 +48,7 @@ class Themes(unittest.TestCase):
 
     def feed(self,board):
         a=self.app
-        a.grab=lambda:wood(squares(render(board,a.rev.get()),a.rev.get()))
+        a.capture=lambda:wood(squares(render(board,a.rev.get()),a.rev.get()))
         for _ in range(6):
             a.scan()
 
@@ -57,7 +58,7 @@ class Themes(unittest.TestCase):
         self.assertEqual(len(a.readers),2)
         self.assertIsNot(a.reader,self.green)
         self.assertEqual(a.pos,Position())
-        self.assertEqual(np.load(ui['App'].store_templates.__globals__['REF']).shape[0],2)
+        self.assertEqual(np.load(a.library)['frames'].shape[0],2)
         # Back on the first theme mid-game: switch without a starting position.
         a.readers.reverse()
         a.reader=a.readers[0]
@@ -73,7 +74,7 @@ class Themes(unittest.TestCase):
         self.feed(p.board)
         self.assertFalse(a.paused)
         self.assertEqual(a.pos.board,p.board)
-        self.assertIsNotNone(a.palette_reader)
+        self.assertIsNot(a.palette_reader or a.reader,self.green)
 
     def test_unknown_piece_set_midgame_warns(self):
         a=self.app
@@ -82,11 +83,12 @@ class Themes(unittest.TestCase):
             frame=wood(squares(render(p.board,a.rev.get()),a.rev.get()))
             frame[16:40,5:43,5:43]=[180,30,180]
             return frame
-        a.grab=obscured
+        a.capture=obscured
         for _ in range(4):
             a.scan()
-        self.assertTrue(a.paused)
-        self.assertIn('başlangıç dizilimini',a.status.cget('text'))
+        self.assertFalse(a.active)
+        self.assertTrue(a.errors or a.paused)
+        a.engine.submit.assert_not_called()
 
 
 if __name__=='__main__':

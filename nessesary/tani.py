@@ -6,7 +6,15 @@ from konum import START
 
 def grid_box(image):
     """Fit seven alternating internal boundaries per axis within the selected region."""
-    gray=np.asarray(image.convert('L'),dtype=np.float32)
+    # Select the channel with the strongest alternating pattern at tile edges.
+    rgb=np.asarray(image.convert('RGB'))
+    h,w=rgb.shape[:2]
+    if min(h,w)<64:
+        return None
+    y,x=np.indices((8,8))
+    colors=rgb[((y+.5)*h/8).astype(int),((x+.12)*w/8).astype(int)]
+    delta=np.median(colors[(x+y)%2==0],axis=0)-np.median(colors[(x+y)%2==1],axis=0)
+    gray=rgb[:,:,np.abs(delta).argmax()].astype(np.float32)
     ranges=[]
     for data in (gray,gray.T):
         height,width=data.shape
@@ -53,6 +61,8 @@ def squares(image,reverse):
 Y,X=np.mgrid[:48,:48]
 EDGE=((X<4)|(X>=44)) & (Y>=8) & (Y<40)
 AREA=(X>=3)&(X<45)&(Y>=3)&(Y<45)&~(((X<9)|(X>=39))&((Y<10)|(Y>=38)))
+CY,CX=np.mgrid[:40,:40]
+CMASK=~(((CX<6)|(CX>=34))&((CY<7)|(CY>=33)))
 
 
 def features(a,noise=10):
@@ -61,6 +71,25 @@ def features(a,noise=10):
     delta=np.max(abs(rgb-bg[:,None,:]),axis=2)
     mask=np.clip((delta-noise)/18,0,1)
     return rgb,mask,bg
+
+
+def contours(a,noise=10):
+    # Max RGB gradient normalized per tile keeps low-contrast pieces readable without coordinate noise.
+    dx=np.max(np.abs(a[:,1:-1,2:]-a[:,1:-1,:-2]),axis=-1)
+    dy=np.max(np.abs(a[:,2:,1:-1]-a[:,:-2,1:-1]),axis=-1)
+    g=np.maximum(dx,dy)[:,3:43,3:43]*CMASK
+    floor=max(8.0,min(22.0,noise*.65))
+    above=np.maximum(0.0,g-floor)*CMASK
+    peak=np.percentile(above[:,CMASK],98,axis=1)
+    scale=np.maximum(14.0,peak)
+    m=np.where(peak[:,None,None]>=8.0,np.clip(above/scale[:,None,None],0,1),0.0)
+    m=m.reshape(-1,20,2,20,2).mean((2,4))
+    return m.reshape(len(m),-1)
+
+def contour_scores(reference,query):
+    denom=np.maximum(reference,query).sum(1)
+    return np.where((reference.sum(1)<1.5)|(query.sum()<1.5),1.0,
+                    np.abs(reference-query).sum(1)/np.maximum(1e-6,denom))
 
 
 class Reader:
@@ -73,6 +102,7 @@ class Reader:
         variation=np.max(abs(rgb-bg[:,None,:]),axis=2)
         tails=np.percentile(variation,99,axis=1)
         self.noise=float(np.clip(np.percentile(tails,90)+2,10,38))
+        self.edges=contours(reference,self.noise)
         self.rgb,self.mask,self.bg=features(reference,self.noise)
         self.ids=np.where(self.labels!='.')[0]
         if np.min(self.mask[self.ids].mean(1))<.085 or np.max(self.mask[self.labels=='.'].mean(1))>.025:
@@ -91,6 +121,9 @@ class Reader:
         if np.max(abs(light-dark))<18 or (np.max(abs(self.bg-expected),axis=1)>36).sum()>4:
             raise ValueError('Kare renkleri tutarsız. Sade, iki renkli bir tahta seçin.')
         self.bg=expected
+        from siniflandir import royal_check
+        if not royal_check(reference,START,self.noise):
+            raise ValueError('Şah ve vezir yerleşimi doğrulanamadı.')
         # Validate against another sample where the opening provides one.
         board,errors=self.read(reference)
         if board!=START or errors:
@@ -101,7 +134,20 @@ class Reader:
                 same=min(scores[(self.labels[self.ids]==piece)&(self.ids!=i)])
                 alternate=min(scores[self.labels[self.ids]!=piece])
                 if same>.36 or alternate-same<.055:
+                    if self.repeated_shape(i):
+                        continue
                     raise ValueError('Aynı taşların görüntüleri tutarsız. Seçimi ve yönü kontrol edin.')
+
+    def repeated_shape(self,i):
+        # The background may hide white highlights on one square but not its twin.
+        p=self.labels[i]
+        scores=contour_scores(self.edges[self.ids],self.edges[i])
+        same=(self.labels[self.ids]==p)&(self.ids!=i)
+        rivals=np.array([k!=p and k.isupper()==p.isupper() for k in self.labels[self.ids]])
+        if not same.any() or not rivals.any():
+            return False
+        d=scores[same].min()
+        return d<.30 and d+.11<scores[rivals].min()
 
     def dist(self,rgb,mask):
         a=self.mask[self.ids]
@@ -181,7 +227,25 @@ class Reader:
             p=self.labels[self.ids[j]]
             other=scores[self.labels[self.ids]!=p].min()
             if scores[j]>.31 or other-scores[j]<.052 or m.mean()<.07:
-                errors.append(i)
+                shape=contour_scores(self.edges[self.ids],contours(a[i:i+1],self.noise)[0])
+                best=shape.argmin()
+                label=self.labels[self.ids[best]]
+                margin=shape[self.labels[self.ids]!=label].min()-shape[best]
+                if m.mean()>.07 and shape[best]<.27 and margin>.105 and scores[best]<.82:
+                    p=label
+                else:
+                    # Identical white/black silhouettes (e.g. outline sets): require strong colour margin too.
+                    same_col=np.array([k.isupper()==p.isupper() for k in self.labels[self.ids]])
+                    opp_col=~same_col
+                    cbest=int(np.flatnonzero(same_col)[shape[same_col].argmin()])
+                    clabel=self.labels[self.ids[cbest]]
+                    rivals=same_col&(self.labels[self.ids]!=clabel)
+                    if (m.mean()>.07 and opp_col.any() and rivals.any()
+                            and shape[cbest]<.27 and shape[rivals].min()-shape[cbest]>.105
+                            and scores[cbest]<.72 and scores[opp_col].min()-scores[cbest]>.14):
+                        p=clabel
+                    else:
+                        errors.append(i)
             out.append(p)
         return ''.join(out),errors
 

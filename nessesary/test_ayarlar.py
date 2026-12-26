@@ -62,7 +62,10 @@ class SettingsTest(unittest.TestCase):
                     data=json.loads(cfg.read_text())
                     self.assertEqual(data.pop('engine'),dict(mode='elo',skill=20,elo=1660,ms=550,threads=min(2,MAX_THREADS),show_full=True))
                     self.assertIs(data.pop('topmost'),False)
-                    self.assertEqual(data,base)
+                    # Portable launcher stores its bundled engine as a relative default.
+                    expected=dict(base,path='' if ui['EXE_DATA'] else str(DEFAULT))
+                    self.assertEqual(data,expected)
+                    self.assertEqual(app.path,str(DEFAULT))
                     self.assertIn('GÜÇ SINIRLI',app.mode_label['text'])
                     self.assertIn('1660 ELO',app.mode_label['text'])
                     self.assertEqual(app.mode_label['fg'],ui['WARN'])

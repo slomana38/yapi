@@ -36,7 +36,7 @@ class Tracking(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir='.') as folder:
             config=Path(folder)/'cfg.json'
             reference=Path(folder)/'templates.npy'
-            with patch.dict(ui['App'].__init__.__globals__,CONFIG=config,REF=reference):
+            with patch.dict(ui['App'].__init__.__globals__,CONFIG=config,REF=reference,DATA=Path(folder)):
                 root=tk.Tk()
                 root.withdraw()
                 app=ui['App'](root)
@@ -45,11 +45,11 @@ class Tracking(unittest.TestCase):
                     app.engine=type('Queue',(),{'submit':lambda self,job:None,
                                     'results':ui['queue'].Queue(),'close':lambda self:None})()
                     frame=render(START,True)
-                    app.grab=lambda:squares(frame,app.rev.get())
+                    app.capture=lambda:squares(frame,app.rev.get()) if grid_box(frame) else app.lost('Örtülü')
                     for _ in range(3):
                         app.scan()
                     self.assertTrue(app.rev.get())
-                    self.assertTrue(reference.exists())
+                    self.assertTrue(app.library.exists())
                     self.assertEqual(app.pos,Position())
                     frame=render(dict(Position().moves())['e2e4'].board,True)
                     app.scan()
@@ -69,7 +69,7 @@ class Tracking(unittest.TestCase):
                     self.assertFalse(app.paused)
                     self.assertFalse(app.rev.get())
                     self.assertEqual(app.pos,confirmed)
-                    self.assertTrue(np.isfinite(np.load(reference)).all())
+                    self.assertTrue(np.isfinite(np.load(app.library)['frames']).all())
                 finally:
                     app.exit()
 

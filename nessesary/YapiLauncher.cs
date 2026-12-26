@@ -7,7 +7,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Yapı")]
 [assembly: AssemblyProduct("Yapı")]
 [assembly: AssemblyDescription("Yerel satranç analizi")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 internal static class YapiLauncher
 {

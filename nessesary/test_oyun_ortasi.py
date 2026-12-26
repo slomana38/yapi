@@ -49,7 +49,7 @@ class Midgame(unittest.TestCase):
     def feed(self,board,marks=(),rev=True):
         im=render(board,rev,lit=marks)
         a=self.app
-        a.grab=lambda:squares(im,a.rev.get())
+        a.capture=lambda:squares(im,a.rev.get())
         a.scan()
         a.scan()
 
@@ -61,7 +61,7 @@ class Midgame(unittest.TestCase):
         self.assertEqual(a.pos,Position(BOARD,False,''))
         self.assertTrue(a.recovered)
         a.engine.submit.assert_called_once()
-        a.grab=Mock(side_effect=OSError('temporary'))
+        a.capture=lambda:a.lost('temporary')
         a.scan()
         self.assertTrue(a.paused)
         self.feed(BOARD)

@@ -159,7 +159,7 @@ class View:
             root.iconbitmap(default=str(Path(__file__).resolve().parent/'assets'/'yapi.ico'))
         except tk.TclError:
             pass
-        self.scale=min(root.winfo_fpixels('1i')/96,(root.winfo_screenheight()-106)/730)
+        self.scale=min(root.winfo_fpixels('1i')/96,(root.winfo_screenheight()-106)/795)
         self.scale=max(.76,self.scale)
         root.option_add('*Font',self.font())
         root.option_add('*TCombobox*Listbox.background',PANEL)
@@ -210,12 +210,13 @@ class View:
             b=self.button(bar,title,action)
             b.place(relx=j/3,relwidth=1/3,x=px(2 if j else 0),width=-px(4 if j==1 else 2),relheight=1)
         self.direction=b
+        self.controls(row)
         self.canvas=tk.Canvas(main,width=size,height=size,bg=PANEL,highlightthickness=0)
         self.canvas.pack(pady=(px(10),0))
         info=row(27,4)
         self.turn=self.label(info,'Başlangıç dizilimi',12,DIM)
         self.turn.pack(side='left')
-        self.button(info,'Taşları düzelt',self.edit,flat=True).pack(side='right',fill='y')
+        self.button(info,'Taşları düzelt',self.correct,flat=True).pack(side='right',fill='y')
         summary=row(83,6,PANEL)
         tk.Frame(summary,bg=ACCENT,width=px(2)).place(x=0,y=0,relheight=1)
         self.mode_label=self.tag(summary,'')
@@ -281,7 +282,7 @@ class View:
             bg=self.top_button.base,fg='#cfa840' if self.topmost else DIM,
             activeforeground='#cfa840' if self.topmost else INK,
             activebackground=self.top_button.over)
-        selected=f'{self.box[2]-self.box[0]} × {self.box[3]-self.box[1]} px' if self.box else 'Alan seçilmedi'
+        selected=f'{self.box[2]-self.box[0]} × {self.box[3]-self.box[1]} px' if self.box else 'Oto arama'
         state='Kalibre edildi' if self.reader else 'Oto kalibrasyon'
         motor='Motor seçin' if not Path(self.path).is_file() else ('Tahta bekleniyor' if self.paused else 'İzleniyor' if self.engine else 'Beklemede')
         self.indicator.config(fg=ACCENT if (self.paused or self.engine) else DIM)

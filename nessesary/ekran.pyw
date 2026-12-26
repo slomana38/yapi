@@ -26,9 +26,16 @@ NAMES=dict(zip('kqrbnp',['Şah','Vezir','Kale','Fil','At','Piyon']))
 USER=ctypes.windll.user32
 
 
-class App(View):
+from takip import Tracking
+from pencere import Target,owner
+from siniflandir import predict
+from ogrenme import transfer
+from hafiza import save_library,load_library,adapt,first_move
+
+class App(Tracking,View):
     def __init__(self,root):
         self.root=root
+        self.init_tracking(DATA)
         root.title('Yapı')
         root.configure(bg=BG)
         root.resizable(False,False)
@@ -41,6 +48,7 @@ class App(View):
         self.comparison=None
         self.primary=None
         self.theme_frame=None
+        self.general_cache=None
         self.rejected_theme=None
         self.palette_reader=None
         self.path=str(DEFAULT) if DEFAULT.exists() else ''
@@ -70,7 +78,10 @@ class App(View):
                 self.settings=Settings(**cfg.get('engine',{}))
             except (ValueError,TypeError):
                 self.settings=Settings()
-            if REF.exists():
+            if self.library.exists():
+                self.readers=load_library(self.library)
+                self.reader=self.readers[0] if self.readers else None
+            elif REF.exists():
                 # One template set per site/theme; older files hold a single set.
                 stack=np.load(REF,allow_pickle=False)
                 self.readers=[Reader(t) for t in (stack[None] if stack.ndim==4 else stack)]
@@ -81,7 +92,7 @@ class App(View):
         root.attributes('-topmost',self.topmost)
         self.build()
         self.refresh()
-        self.say('Tahta görünürse Yapıyı başlat’a basın.' if self.reader and self.box else 'Tahtayı seçip Yapıyı başlat’a basın. İlk dizilimde yön ve kalibrasyon otomatik ayarlanır.')
+        self.say('Tahtayı ayrı bir pencerede gösterin. Yapıyı başlat en büyük tahtayı otomatik bulur.')
         self.window_theme(root)
         self.place_beside_board()
         root.after(150,self.tick)
@@ -145,6 +156,7 @@ class App(View):
         self.refresh()
 
     def stop(self):
+        self.release()
         if self.engine:
             e,self.engine=self.engine,None
             e.close()
@@ -152,7 +164,7 @@ class App(View):
             engine,self.comparison_engine=self.comparison_engine,None
             engine.close()
         self.paused=False
-        self.cached=self.theme_frame=self.rejected_theme=None
+        self.cached=self.theme_frame=self.rejected_theme=self.general_cache=None
         self.hide_question()
         self.clear()
         self.say('Durduruldu. Ekran okunmuyor.')
@@ -210,6 +222,9 @@ class App(View):
                     found=locate(ImageGrab.grab(all_screens=True),tuple(start),(e.x_root-x,e.y_root-y))
                 except OSError:
                     pass
+            hwnd=None
+            if e and start:
+                hwnd=owner(start[0]+x,start[1]+y)
             self.root.deiconify()
             if e and start:
                 if found:
@@ -221,9 +236,10 @@ class App(View):
                     self.say('Tahta bulunamadı. Tahtanın üstüne tıklayın; en az 240 × 240 piksel olmalı.',True)
                     return
                 self.box=[a,u,b,v]
+                self.chosen=hwnd
                 self.reset()
                 self.place_beside_board()
-                self.say('Alan seçildi. Uygulamayı tahtanın dışında tutun.')
+                self.say('Alan seçildi. Yapıyı başlat ile izlemeye geçin.')
         c.bind('<ButtonPress-1>',lambda e:start.extend([e.x,e.y]))
         c.bind('<B1-Motion>',drag)
         c.bind('<ButtonRelease-1>',finish)
@@ -252,12 +268,16 @@ class App(View):
             raise original
 
     def store_templates(self,reader,flip):
-        # Most recent theme first; keep a few so Chess.com and Lichess both stay known.
-        self.readers=[reader]+[r for r in self.readers if r is not reader][:5]
-        temp=REF.with_suffix('.tmp')
-        with temp.open('wb') as out:
-            np.save(out,np.stack([r.reference for r in self.readers]))
-        temp.replace(REF)
+        # Most recent theme first; drop older partial snapshots subsumed by this theme.
+        kept=[]
+        for old in self.readers:
+            if old is reader:
+                continue
+            if len(reader.ids)>=len(old.ids) and reader.read(old.reference)==(''.join(old.labels),[]):
+                continue
+            kept.append(old)
+        self.readers=[reader]+kept[:11]
+        save_library(self.library,self.readers)
         if flip:
             self.rev.set(not self.rev.get())
         self.reader=reader
@@ -272,6 +292,10 @@ class App(View):
             return True
         except ValueError:
             pass
+        opening=first_move(frame,self.automatic)
+        if opening:
+            self.store_templates(*opening)
+            return True
         matches=[]
         for reader in self.readers:
             for candidate in (reader.recolor(frame),reader if reader is not self.reader else None):
@@ -281,6 +305,17 @@ class App(View):
                 if not errors and board.count('K')==board.count('k')==1:
                     if valid_turns(board) or (self.automatic and valid_turns(board[::-1])):
                         matches.append((candidate,board))
+        if not matches:
+            learned=transfer(frame,self.pos,self.automatic) or (
+                self.pos is not None and transfer(frame,None,self.automatic))
+            if learned:
+                self.store_templates(*learned)
+                return True
+        if not matches:
+            learned=self.classify(frame)[2]
+            if learned:
+                self.store_templates(*learned)
+                return True
         if not matches or len({board for _,board in matches})!=1:
             return False
         self.palette_reader=matches[0][0]
@@ -324,8 +359,13 @@ class App(View):
 
     def start(self):
         self.stop()
-        if not self.box:
-            return self.say('Tahta seç ile 8 × 8 alanı gösterin.',True)
+        if self.chosen and self.box:
+            try:
+                self.targets=[Target(self.box,self.chosen)]
+                self.bind_target(self.targets[0])
+            except OSError:
+                self.chosen=None
+                self.targets=[]
         self.awaiting=None
         if not Path(self.path).is_file():
             return self.say('Ayarlar → Motor seç ile Stockfish .exe dosyasını gösterin.',True)
@@ -401,28 +441,62 @@ class App(View):
             self.score.config(text='İzleme otomatik devam edecek.')
             self.say('Tahtayı tekrar görünür yapın.')
 
+    def classify(self,frame):
+        if self.general_cache is None or not np.array_equal(frame,self.general_cache[0]):
+            raw,errors=predict(frame)
+            # A king/queen swap at the opening is not a standard chess position.
+            for view in (raw,raw[::-1]):
+                changed=[i for i,p in enumerate(view) if p!=START[i]]
+                if changed and set(changed)<=set((3,4,59,60)):
+                    errors=sorted(set(errors)|{i if view==raw else 63-i for i in changed})
+            self.general_cache=(frame,raw,errors)
+        raw,errors=self.corrections.apply(frame,*self.general_cache[1:])
+        learned=None
+        if not errors:
+            flip=direction(raw,self.pos) if self.automatic else False
+            if flip is None:
+                ok,reverse=bool(valid_turns(raw)),bool(valid_turns(raw[::-1]))
+                if ok!=reverse:
+                    flip=reverse
+            if flip is not None:
+                board=raw[::-1] if flip else raw
+                if valid_turns(board):
+                    reader=adapt(frame[::-1] if flip else frame,board)
+                    if reader is not None:
+                        learned=(reader,flip)
+        return raw,errors,learned
+
+    def unknown(self,frame):
+        raw,errors,learned=self.classify(frame)
+        self.frame=frame
+        self.preview=raw
+        self.errors=errors
+        self.clear()
+        if learned:
+            self.store_templates(*learned)
+            return
+        if not errors:
+            self.say('Konum doğrulanamadı. Yönü veya taşları kontrol edin.',True)
+        else:
+            self.say(f'{len(errors)} kare belirsiz. Taşları düzelt ile kontrol edin.',True)
+
     def scan(self):
-        left,top,right,bottom=self.box
-        x,y=self.root.winfo_rootx(),self.root.winfo_rooty()
-        if self.root.state()=='normal' and x<right and y<bottom and x+self.root.winfo_width()>left and y+self.root.winfo_height()>top:
-            return self.pause_view()
-        try:
-            frame=self.grab()
-        except OSError:
-            # A display or session switch can temporarily interrupt ImageGrab.
-            return self.pause_view()
+        frame=self.capture()
         if frame is None:
-            return self.pause_view()
+            return
         if self.reader is None:
             if self.awaiting is None or not np.array_equal(frame,self.awaiting):
                 self.awaiting=frame
                 self.paused=False
                 self.update_controls()
-                return self.say('İlk dizilim kontrol ediliyor…')
+                return self.say('Taşlar ve tahta yönü inceleniyor…')
             try:
                 reader,flip=self.templates(frame)
             except ValueError:
-                return self.say('İlk kalibrasyon için standart başlangıç dizilimini açın.',True)
+                opening=first_move(frame,self.automatic) or transfer(frame,self.pos,self.automatic)
+                if not opening:
+                    return self.unknown(frame)
+                reader,flip=opening
             self.store_templates(reader,flip)
             if flip:
                 frame=frame[::-1]
@@ -447,11 +521,12 @@ class App(View):
                 self.rejected_theme=self.theme_frame=self.last=None
                 return self.say('Tahta teması tanındı. Konum okunuyor…')
             if len(errors)>8:
-                self.pause_view()
-                return self.say('Yeni taş seti okunamadı. Standart başlangıç dizilimini gösterin; kalibrasyon otomatik yapılır.',True)
+                raw,errors,_=self.classify(frame)
+                if not errors:
+                    return self.unknown(frame)
         else:
             self.theme_frame=None
-        errors=list(errors)
+        raw,errors=self.corrections.apply(frame,raw,list(errors))
         orientation=direction(raw,self.pos) if not errors and self.automatic else False
         if orientation is None:
             normal=bool(valid_turns(raw))
@@ -502,6 +577,11 @@ class App(View):
         if not self.pos or board!=self.pos.board:
             source=self.pos or Position()
             path=continuation(source,board)
+            if self.pos and path is None and board!=START:
+                opening_path=continuation(Position(),board)
+                if opening_path:
+                    self.accept(Position())
+                    path=opening_path
             if board==START and (not self.pos or path is None):
                 self.manual={}
                 self.accept(Position())
@@ -523,7 +603,7 @@ class App(View):
                 self.best.config(text='Şah mat' if self.pos.check(self.pos.white) else 'Pat')
                 return self.say('Yasal hamle yok.')
             self.best.config(text='Hesaplanıyor…')
-            self.say('Stockfish çalışıyor. Tahtayı görünür tutun.')
+            self.say('Stockfish konumu inceliyor…')
             job=(self.token,self.origin,self.history.copy(),self.pos.white)
             self.engine.submit(job)
             if self.comparison_engine:
@@ -626,6 +706,9 @@ class App(View):
                     self.say(msg,True)
                 else:
                     self.scan()
+                    if self.engine and self.target and not self.pending and not self.retry:
+                        from pencere import Snapshot
+                        self.pending=Snapshot(self.target.read)
             except Exception as exc:
                 self.stop()
                 self.say('İzleme durdu. '+str(exc),True)
@@ -633,11 +716,16 @@ class App(View):
 
     def help(self):
         self.stop()
-        messagebox.showinfo('Kullanım','1. Tahtayı tamamen görünür tutun. Tahta seç ile tahtanın üstüne tıklayın; kenarlar otomatik bulunur.\n\n2. Yön otomatik algılanır. İlk kullanımda başlangıç dizilimini açın. Gerekirse yön düğmesiyle elle seçin.\n\n3. Yapıyı başlat’a basın. Oyun ortasında son hamle vurgusu okunur. Gerekirse sırayı ve hakları tahtanın altından onaylayın. Mercan renkli kareler belirsizdir.\n\nPuan beyaz açısındandır. İşaretli kareler ve ok öneridir. Ayarlar’da Tam güç hamlesini göster seçeneği, sınırlı hamleyi kırmızı ve tam güç hamlesini yeşil gösterir. Sıradaki taraf için iki ayrı analiz çalışır. Uygulama hamle yapmaz. Chess.com ve Lichess gibi farklı temalar ayrı kaydedilir ve otomatik seçilir; yeni bir taş setinde standart başlangıç dizilimini bir kez gösterin. Yapı şablonu otomatik öğrenir. Yalnızca motor desteğine izin verilen çalışmalarda kullanın.\n\nKaybedersen suç yapının değil.')
-
+        messagebox.showinfo('Kullanım',
+            'Tahtayı ayrı bir pencerede gösterip Yapıyı başlat’a basın. En büyük tahta seçilir. Sonraki ile değiştirin veya Tahta seç ile elle belirtin.\n\n'
+            'Alt+Tab kullanabilirsiniz. Satranç sekmesini o pencerede açık bırakın. Akış kesilirse öneriler gizlenir. Küçültülen pencere arkada açılmaya çalışılır.\n\n'
+            'Taşları düzelt ile belirsiz kareleri seçin. Hafıza bölümünde kayıtlı örnekleri silebilirsiniz. Sıra ve özel haklar bilinmiyorsa onaylayın.\n\n'
+            'Puan beyaz açısındandır. İki analiz açıkken yeşil tam güç, kırmızı sınırlı güçtür. Yalnızca motor desteğine izin verilen çalışmalarda kullanın.')
 
     def edit(self):
         resume=bool(self.engine)
+        if self.target:
+            self.chosen=self.target.hwnd
         self.stop()
         win=tk.Toplevel(self.root,bg=BG)
         win.transient(self.root)
@@ -729,6 +817,9 @@ class App(View):
                         raise ValueError('Çok fazla fark var. Tahtayı görünür tutun, yönü ve kalibrasyonu kontrol edin.')
                     self.manual={i:(self.frame[i].copy(),board[i]) for i in changed}
                 self.accept(q)
+                if self.target:
+                    self.chosen=self.target.hwnd
+                self.keep_position=True
                 win.destroy()
                 if resume:
                     self.start()

@@ -1,13 +1,17 @@
-﻿"""Find an 8×8 checkerboard around a user-selected point, entirely offline."""
+"""Find an 8×8 checkerboard around a user-selected point, entirely offline."""
 import numpy as np
 from tani import grid_box, squares, EDGE
 
 
 def _runs(gray,point):
     # Lines spanning much of the board outweigh short edges on pieces.
-    h,w=gray.shape
+    h,w=gray.shape[:2]
     strength=np.zeros(w)
-    strength[1:-1]=np.minimum(abs(gray[:,2:]-gray[:,:-2]),45).mean(0)
+    # Maximum channel contrast also finds equally bright, differently coloured tiles.
+    for channel in range(3):
+        data=gray[::2,:,channel].astype(np.float32)
+        contrast=np.minimum(abs(data[:,2:]-data[:,:-2]),45).mean(0)
+        strength[1:-1]=np.maximum(strength[1:-1],contrast)
     idx=np.flatnonzero((strength[1:-1]>strength[:-2]) &
                        (strength[1:-1]>=strength[2:]))+1
     idx=np.sort(idx[np.argsort(strength[idx])[-85:]])
@@ -16,7 +20,9 @@ def _runs(gray,point):
     left,right=np.triu_indices(len(idx),1)
     delta=(idx[right]-idx[left])/6
     origin=idx[left]-delta
-    ok=(delta>=29)&(origin<=point)&(origin+8*delta>=point)&(origin>=-4)&(origin+8*delta<=w+4)
+    ok=(delta>=29)&(origin>=-4)&(origin+8*delta<=w+4)
+    if point is not None:
+        ok&=(origin<=point)&(origin+8*delta>=point)
     origin,delta=origin[ok],delta[ok]
     if not len(delta):
         return []
@@ -30,7 +36,7 @@ def _runs(gray,point):
         start,side=round(origin[i]),round(8*delta[i])
         if not any(abs(x-start)<5 and abs(n-side)<9 for x,n,_ in runs):
             runs.append((start,side,weights[i]))
-        if len(runs)>=28:
+        if len(runs)>=(60 if point is None else 28):
             break
     return runs
 
@@ -50,7 +56,7 @@ def _check(image,rect):
     diff=np.max(abs(pair[0]-pair[1]))
     good=np.max(abs(colors-pair[parity]),axis=1)<max(20,diff*.46)
     coverage=good.reshape(8,8)
-    if diff<18 or good.sum()<54 or min(coverage.sum(0).min(),coverage.sum(1).min())<4:
+    if diff<18 or good.sum()<54 or min(coverage.sum(0).min(),coverage.sum(1).min())<5:
         return None
     l,t,r,b=bounds
     return (x+l,y+t,x+r,y+b)
@@ -65,9 +71,9 @@ def locate(image,first,last):
         exact=_check(image,(x,y,x2,y2))
         if exact:
             return exact
-    gray=np.asarray(image.convert('L'),dtype=np.float32)
+    gray=np.asarray(image.convert('RGB'))
     xs=_runs(gray,cx)
-    ys=_runs(gray.T,cy)
+    ys=_runs(gray.swapaxes(0,1),cy)
     candidates=[]
     for l,w,v in xs:
         for t,h,u in ys:
@@ -83,4 +89,28 @@ def locate(image,first,last):
         if box and box[0]<=cx<=box[2] and box[1]<=cy<=box[3]:
             return box
     return None
+
+
+def boards(image):
+    """Search all grid origins; rank only verified boards by area."""
+    if min(image.size)<234:
+        return []
+    gray=np.asarray(image.convert('RGB'))
+    xs,ys=_runs(gray,None),_runs(gray.swapaxes(0,1),None)
+    candidates=[]
+    for x,w,s in xs:
+        for y,h,t in ys:
+            if abs(w-h)>max(9,.016*w):
+                continue
+            pad=max(5,round(w*.012))
+            box=max(0,x-pad),max(0,y-pad),min(image.width,x+w+pad),min(image.height,y+h+pad)
+            candidates.append((s+t,box))
+    found=[]
+    for _,box in sorted(candidates,reverse=True)[:55]:
+        if any(max(abs(a-b) for a,b in zip(box,old))<max(14,(old[2]-old[0])*.04) for old in found):
+            continue
+        hit=_check(image,box)
+        if hit and not any(max(abs(a-b) for a,b in zip(hit,old))<.22*(old[2]-old[0]) for old in found):
+            found.append(hit)
+    return sorted(found,key=lambda b:(b[2]-b[0])*(b[3]-b[1]),reverse=True)
 
