@@ -13,6 +13,7 @@ from alan import locate
 from izleme import (direction, continuation, last_move, infer_transition,
                     valid_turns, possible_rights, possible_ep)
 from motor import Engine, DEFAULT
+import motorlar
 
 ROOT=Path(__file__).resolve().parent
 EXE_DATA=os.environ.get('YAPI_EXE_DATA')
@@ -71,7 +72,7 @@ class App(Tracking,View):
             cfg=json.loads(CONFIG.read_text(encoding='utf8'))
             self.box=cfg['box']
             saved_path=cfg.get('path','')
-            self.path=saved_path if saved_path and Path(saved_path).is_file() else (str(DEFAULT) if DEFAULT.is_file() else '')
+            self.path=saved_path if motorlar.available(saved_path) else (str(DEFAULT) if DEFAULT.is_file() else '')
             self.rev.set(cfg['reverse'])
             self.topmost=cfg.get('topmost') is True
             try:
@@ -367,8 +368,8 @@ class App(Tracking,View):
                 self.chosen=None
                 self.targets=[]
         self.awaiting=None
-        if not Path(self.path).is_file():
-            return self.say('Ayarlar → Motor seç ile Stockfish .exe dosyasını gösterin.',True)
+        if not motorlar.available(self.path):
+            return self.say('Ayarlar → Analiz motoru bölümünden bir motor seçin.',True)
         self.engine=Engine(self.path,self.settings)
         if self.settings.show_full and self.settings.limited:
             self.comparison_engine=Engine(self.path,replace(self.settings,mode='full'))
@@ -603,7 +604,7 @@ class App(Tracking,View):
                 self.best.config(text='Şah mat' if self.pos.check(self.pos.white) else 'Pat')
                 return self.say('Yasal hamle yok.')
             self.best.config(text='Hesaplanıyor…')
-            self.say('Stockfish konumu inceliyor…')
+            self.say(motorlar.title(self.path,DEFAULT)+' konumu inceliyor…')
             job=(self.token,self.origin,self.history.copy(),self.pos.white)
             self.engine.submit(job)
             if self.comparison_engine:

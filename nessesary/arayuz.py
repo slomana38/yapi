@@ -5,7 +5,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 from konum import PIECES,name
-from motor import Settings, MODES, RANGES
+from motor import Settings, MODES, RANGES, DEFAULT
+import motorlar
 
 # "Yapı": göz yormayan koyu lacivert + tok koyu sarı (kehribar/altın).
 BG='#0b101d'
@@ -284,7 +285,7 @@ class View:
             activebackground=self.top_button.over)
         selected=f'{self.box[2]-self.box[0]} × {self.box[3]-self.box[1]} px' if self.box else 'Oto arama'
         state='Kalibre edildi' if self.reader else 'Oto kalibrasyon'
-        motor='Motor seçin' if not Path(self.path).is_file() else ('Tahta bekleniyor' if self.paused else 'İzleniyor' if self.engine else 'Beklemede')
+        motor='Motor seçin' if not motorlar.available(self.path) else ('Tahta bekleniyor' if self.paused else 'İzleniyor' if self.engine else 'Beklemede')
         self.indicator.config(fg=ACCENT if (self.paused or self.engine) else DIM)
         self.source.config(text=f'{motor}  ·  {selected}  ·  {state}'.upper(),fg=ACCENT if self.paused else DIM)
         side='Siyah' if self.rev.get() else 'Beyaz'
@@ -293,7 +294,7 @@ class View:
         limited=s.mode=='elo' or (s.mode=='skill' and s.skill<20)
         strength=f'{s.elo} ELO' if s.mode=='elo' else f'{s.skill}/20'
         heading=f'GÜÇ SINIRLI  ·  {strength}' if limited else 'TAM GÜÇ'
-        self.mode_label.config(text=f'{heading}  ·  {s.ms} MS',fg=WARN if limited else DIM)
+        self.mode_label.config(text=f'{motorlar.title(self.path,DEFAULT)}  ·  {heading}  ·  {s.ms} MS',fg=WARN if limited else DIM)
         running=bool(self.engine)
         self.action.config(text='Yapıyı durdur' if running else 'Yapıyı başlat')
         self.action.base='#261c26' if running else ACCENT
@@ -331,10 +332,36 @@ class View:
         self.brand(heading,32)
         self.label(heading,'Yapının ayarları',21,INK,family=HEAD).pack(side='left',padx=px(10))
         tk.Frame(body,width=width,height=1,bg=LINE).pack(pady=(px(6),0))
+        path=tk.StringVar(win,self.path)
+        motor_header=row(25,7)
+        self.label(motor_header,'Analiz motoru',13,DIM,True).pack(side='left')
+        def browse():
+            item=filedialog.askopenfilename(parent=win,title='Stockfish tabanlı motor seçin',
+                                            filetypes=[('UCI motoru','*.exe')])
+            if item:
+                choose(item)
+        self.button(motor_header,'Dosyadan seç…',browse,flat=True).pack(side='right',fill='y')
+        motor_tabs=row(36,3)
+        motors={}
+        def choose(item):
+            path.set(item)
+            for key,b in motors.items():
+                active=key==item
+                b.base=ACCENT if active else PANEL
+                b.over=ACCENT_OVER if active else HOVER
+                b.config(bg=b.base,activebackground=b.over,fg=BG if active else INK,
+                         activeforeground=BG if active else INK)
+            if item not in motors:
+                msg.config(text=Path(item).name[:44] if item else 'Bir motor seçin.')
+            else:
+                msg.config(text='')
+        for i,(key,title) in enumerate([(str(DEFAULT),'Stockfish 19'),*motorlar.YAPI.items()]):
+            b=self.button(motor_tabs,title,lambda k=key:choose(k))
+            b.place(relx=i/3,relwidth=1/3,width=-2,relheight=1)
+            motors[key]=b
         self.label(row(20,8),'Oyun gücü',13,DIM,True).pack(side='left')
         mode=tk.StringVar(win,self.settings.mode)
         show_full=tk.BooleanVar(win,self.settings.show_full)
-        path=tk.StringVar(win,self.path)
         values={k:tk.StringVar(win,str(getattr(self.settings,k))) for k in RANGES}
         tabs=row(36)
         buttons={}
@@ -405,23 +432,10 @@ class View:
         self.line(body)
         field('ms','Düşünme süresi (ms)')
         field('threads','İş parçacığı sayısı')
-        self.label(row(35),'100–30.000 ms   ·   En fazla '+str(RANGES['threads'][1])+' iş parçacığı',12,DIM).pack(side='left')
-        self.line(body)
-        file_row=row(34)
-        filename=self.label(file_row,'',12,DIM)
-        def update_file():
-            name=Path(path.get()).name
-            filename.config(text=(name if len(name)<31 else name[:19]+'…'+name[-10:]) or 'Motor seçilmedi')
-        def browse():
-            item=filedialog.askopenfilename(parent=win,title='Stockfish motorunu seçin',filetypes=[('Stockfish','*.exe')])
-            if item:
-                path.set(item)
-                update_file()
-        self.button(file_row,'Motor seç',browse).pack(side='right')
-        filename.pack(side='left')
-        update_file()
+        self.label(row(25),'100–30.000 ms   ·   En fazla '+str(RANGES['threads'][1])+' iş parçacığı',12,DIM).pack(side='left')
         msg=self.label(row(30),'',12,WARN)
         msg.pack(side='left')
+        choose(path.get())
         def finish():
             win.destroy()
             if resume:
@@ -439,6 +453,9 @@ class View:
                     fields[key][1].focus_set()
                     return
                 data[key]=int(s)
+            if not motorlar.available(path.get()):
+                msg.config(text='Motor bulunamadı. Bir motor seçin.')
+                return
             old=self.settings,self.path
             self.settings,self.path=Settings(mode=mode.get(),show_full=show_full.get(),**data),path.get()
             try:
@@ -452,6 +469,7 @@ class View:
         def defaults():
             for k,v in values.items():
                 v.set(str(getattr(Settings(),k)))
+            choose(str(DEFAULT))
             show_full.set(Settings().show_full)
             select('full')
             msg.config(text='')

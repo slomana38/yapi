@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import queue
+import motorlar
 import subprocess
 import threading
 import time
@@ -131,6 +132,9 @@ class Engine:
 
     def run(self):
         try:
+            self.path=motorlar.resolve(self.path)
+            if self.closed:
+                return
             self.proc=subprocess.Popen([str(self.path)],cwd=str(Path(self.path).parent),
                 creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,encoding='utf-8',errors='replace')
@@ -138,7 +142,7 @@ class Engine:
             self.send('uci')
             lines=list(self.until('uciok'))
             if not any(x.startswith('id name Stockfish') for x in lines):
-                raise RuntimeError('Seçilen motor Stockfish değil.')
+                raise RuntimeError('Stockfish tabanlı bir UCI motoru seçin.')
             self.configure(lines)
             self.send('isready')
             list(self.until('readyok'))

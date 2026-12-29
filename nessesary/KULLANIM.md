@@ -17,3 +17,6 @@ Alt+Tab ile başka uygulamaya geçebilirsin. Satranç penceresi açık kaldığ�
 Pencere küçültülüp görüntü kesilirse Yapı odağını değiştirmeden pencereyi arkada açmayı dener. Windows veya tarayıcı buna izin vermiyorsa pencereyi kendin aç. Aynı pencerede başka sekmeye geçersen satranç sekmesinin görüntüsü alınamayabilir. Tahta geri geldiğinde Yapı konumu yeniden doğrular. Eski görüntüyle öneri vermemesi için akışın güncel olması gerekir.
 
 Yapı yerel ekran görüntüsü alma iznine ihtiyaç duyabilir. Windows izin sorarsa ilgili pencereyi seç. Her tema veya oyun ortası konumu otomatik tanınamayabilir. Sıra, rok ve geçerken alma hakları kesin belirlenemiyorsa doğrulama istenebilir. Canlı oyunda motor kullanımının platform kurallarına uygunluğunu kontrol et.
+## Analiz motoru
+
+Ayarlar → Analiz motoru bölümünden Stockfish 19 (varsayılan), Yapı 0.4.0 veya Yapı 0.4.1 seç. Harici motor dosyası seçimi de kullanılabilir. Yapı 0.4.1 referans oylamanın hamlesini korur. Güç üstünlüğü garanti edilmez. Her Yapı motoru ilk analizde çevrimdışı olarak %LOCALAPPDATA%\Yapi\engines altında hazırlanır ve yaklaşık 142 MB yer kullanır.

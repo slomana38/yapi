@@ -1,4 +1,4 @@
-# [⬇ Yapı 1.2.0 Windows x64 ZIP indir](https://github.com/slomana38/yapi/releases/download/v1.2.0/Yapi-Windows-x64.zip)
+# [⬇ Yapı 1.3.0 Windows x64 ZIP indir](https://github.com/slomana38/yapi/releases/download/v1.3.0/Yapi-Windows-x64.zip)
 
 <p align="center">
   <img src="nessesary/assets/yapi.png" width="88" alt="Yapı logosu">
@@ -6,7 +6,7 @@
 
 [Alternatif olarak main dalının ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
 
-Yapı, Windows üzerinde çalışan yerel bir satranç analiz uygulamasıdır. Ekrandaki tahtayı okur ve Stockfish ile analiz eder. Hamleleri siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı gerektirmez.
+Yapı, Windows üzerinde çalışan yerel bir satranç analiz uygulamasıdır. Ekrandaki tahtayı okur ve seçtiğiniz motorla analiz eder. Hamleleri siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı gerektirmez.
 
 > Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
 
@@ -28,7 +28,9 @@ Alt+Tab ile başka uygulamaya geçebilirsiniz. Yapı seçilen pencereyi izlemeye
 
 ## Motor ayarları
 
-**Ayarlar** bölümünde yerel Stockfish dosyasını, güç modunu, analiz süresini ve iş parçacığı sayısını seçebilirsiniz. Seviye ve hedef Elo sınırlaması kullanılabilir. Hedef Elo bu bilgisayarda ölçülmüş bir güç derecesi değildir. Güç sınırlıyken **Tam güç hamlesini göster** seçeneği açılırsa tam güç hamlesi yeşil, sınırlı güç hamlesi kırmızı gösterilir. Değerlendirme beyaz açısından verilir.
+**Ayarlar → Analiz motoru** altında Stockfish 19 (varsayılan), Yapı 0.4.0 ve Yapı 0.4.1 düğmelerinden birini seçebilirsiniz. Harici motor dosyası seçimi de korunur. Güç modunu, analiz süresini ve iş parçacığı sayısını aynı bölümden ayarlayabilirsiniz. Seviye ve hedef Elo sınırlaması kullanılabilir. Hedef Elo bu bilgisayarda ölçülmüş bir güç derecesi değildir. Güç sınırlıyken **Tam güç hamlesini göster** seçeneği açılırsa tam güç hamlesi yeşil, sınırlı güç hamlesi kırmızı gösterilir. Değerlendirme beyaz açısından verilir.
+
+Yapı 0.4.1 referans oylamanın seçtiği hamleyi korur. Güç üstünlüğü garanti edilmez. İki Yapı motoru ilk analizde çevrimdışı olarak ayrı ayrı %LOCALAPPDATA%\Yapi\engines altında hazırlanır. Her biri yaklaşık 142 MB alan kullanır. Kaynaklardan yeniden derleme için engines/rebuild.py ve ortak ağ parçaları çevrimdışı kullanılabilir.
 
 ## Sınırlamalar ve yerel kayıtlar
 
@@ -36,4 +38,4 @@ Her taş setinde otomatik tanıma garanti edilemez. Animasyonlar, kaplamalar, d�
 
 ## Lisanslar
 
-Stockfish lisansı `nessesary/.yapi/stockfish/Copying.txt`, kaynak kodu `nessesary/.yapi/stockfish/src` altındadır. Python lisansı `nessesary/.yapi/python/LICENSE.txt` dosyasındadır. Bağımlılık lisansları Python paketleri içinde bulunur.
+Stockfish lisansı `nessesary/.yapi/stockfish/Copying.txt`, kaynak kodu `nessesary/.yapi/stockfish/src` altındadır. Yapı motorlarının kaynak kodu ve lisansı nessesary/.yapi/engines/source ve nessesary/.yapi/engines/Copying.txt altında bulunur. Python lisansı `nessesary/.yapi/python/LICENSE.txt` dosyasındadır. Bağımlılık lisansları Python paketleri içinde bulunur.
