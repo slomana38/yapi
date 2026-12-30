@@ -1,41 +1,41 @@
-# [⬇ Yapı 1.3.0 Windows x64 ZIP indir](https://github.com/slomana38/yapi/releases/download/v1.3.0/Yapi-Windows-x64.zip)
+# [⬇ Download Yapı 1.3.0 Windows x64 ZIP](https://github.com/slomana38/yapi/releases/download/v1.3.0/Yapi-Windows-x64.zip)
 
 <p align="center">
-  <img src="nessesary/assets/yapi.png" width="88" alt="Yapı logosu">
+  <img src="nessesary/assets/yapi.png" width="88" alt="Yapı logo">
 </p>
 
-[Alternatif olarak main dalının ZIP dosyasını indir](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
+[Alternatively, download the main branch ZIP](https://github.com/slomana38/yapi/archive/refs/heads/main.zip)
 
-Yapı, Windows üzerinde çalışan yerel bir satranç analiz uygulamasıdır. Ekrandaki tahtayı okur ve seçtiğiniz motorla analiz eder. Hamleleri siz yaparsınız. Uygulama siteye tıklamaz, hesap veya ağ bağlantısı gerektirmez.
+Yapı is a local chess analysis application for Windows. It reads the board on your screen and analyzes it with your chosen engine. You make the moves yourself. The application does not click on websites or require an account or network connection.
 
-> Görünmez el. Her şeyin arkasında o var. (Ali Koç’un meşhur "yapı"sına selam olsun.)
+> The invisible hand. It is behind everything. (A nod to Ali Koç's famous “yapı”.)
 
-## Açılış
+## Getting started
 
-ZIP içeriğinin tamamını bir klasöre çıkarın. **Yapı.exe** dosyasına çift tıklayın. Yanındaki **nessesary** klasörünü birlikte tutun. Python ve Stockfish bu klasörde bulunur. EXE dijital olarak imzalanmamıştır. Ayarlar ve öğrenilen örnekler yerel kullanıcı verilerinde saklanır.
+Extract the entire ZIP into a folder. Double-click **Yapı.exe** and keep the adjacent **nessesary** folder with it. Python and the engines are in that folder. The EXE is not digitally signed. Settings and learned examples are stored in local user data.
 
-## Kullanım
+## Usage
 
-1. Satranç tahtasını Chrome veya Edge'de ayrı bir pencerede açık bırakın. **Yapıyı başlat** düğmesine basın. Yapı görünen en büyük tahtayı seçmeye çalışır.
-2. Birden fazla tahta varsa **Sonraki** ile geçiş yapın. **Tahta seç** ile alanı elle belirleyebilirsiniz. Çerçeve ve mini önizleme izlenen alanı gösterir.
-3. Yapı taşları yerel olarak tanımaya çalışır. Önceden örnek kaydetmeden oyun ortasında da başlayabilir. Yeni oyunlarda yön ve sıra yeniden değerlendirilir. Gerekirse **Taşları düzelt** ile belirsiz kareleri düzeltin. **Hafıza** bölümünden yanlış öğrenilen örnekleri silebilirsiniz.
-4. Tahta yönü, sıradaki taraf, rok veya geçerken alma hakları belirsizse istenen bilgiyi doğrulayın. FEN kopyalamak zorunlu değildir. Konum doğrulanana kadar öneriler gizlenir.
-5. **Durdur** izlemeyi kapatır. Hamleleri kendiniz yapın.
+1. Open the chessboard in a separate Chrome or Edge window. Click **Start Yapı (Yapıyı başlat)**. Yapı tries to select the largest visible board.
+2. If several boards are visible, use **Next (Sonraki)** to switch between them. You can also select the area manually with **Select board (Tahta seç)**. The outline and small preview show the monitored area.
+3. Yapı attempts to recognize pieces locally and can start midgame without saved examples. Orientation and side to move are reassessed for new games. If needed, use **Correct pieces (Taşları düzelt)** to fix uncertain squares. Remove incorrectly learned examples in **Memory (Hafıza)**.
+4. Confirm the requested information if board orientation, side to move, castling or en passant rights are unclear. You do not need to copy a FEN. Suggestions stay hidden until the position is verified.
+5. **Stop (Durdur)** ends monitoring. Make moves yourself.
 
-## Arka planda izleme
+## Background monitoring
 
-Alt+Tab ile başka uygulamaya geçebilirsiniz. Yapı seçilen pencereyi izlemeye çalışır. **Üstte tut** ana pencereyi önde tutar ve tercihi kaydeder. Pencere küçültülüp görüntü kesilirse Yapı odağı değiştirmeden arkada açmayı dener. Windows veya tarayıcı görüntü sağlamazsa pencereyi geri açmanız gerekebilir. Aynı pencerede başka sekmeye geçilirse satranç görüntüsü alınamayabilir. Görüntü geri geldiğinde konum yeniden doğrulanır.
+You can switch to another application with Alt+Tab. Yapı tries to monitor the selected window. **Always on top (Üstte tut)** keeps the main window in front and saves the preference. If minimizing the chess window interrupts capture, Yapı tries to restore it in the background without taking focus. If Windows or the browser does not provide an image, you may need to restore the window yourself. Switching tabs in the same window can make the chess image unavailable. The position is verified again when the image returns.
 
-## Motor ayarları
+## Engine settings
 
-**Ayarlar → Analiz motoru** altında Stockfish 19 (varsayılan), Yapı 0.4.0 ve Yapı 0.4.1 düğmelerinden birini seçebilirsiniz. Harici motor dosyası seçimi de korunur. Güç modunu, analiz süresini ve iş parçacığı sayısını aynı bölümden ayarlayabilirsiniz. Seviye ve hedef Elo sınırlaması kullanılabilir. Hedef Elo bu bilgisayarda ölçülmüş bir güç derecesi değildir. Güç sınırlıyken **Tam güç hamlesini göster** seçeneği açılırsa tam güç hamlesi yeşil, sınırlı güç hamlesi kırmızı gösterilir. Değerlendirme beyaz açısından verilir.
+Under **Settings → Analysis engine (Ayarlar → Analiz motoru)**, choose Stockfish 19 (default), Yapı 0.4.0 or Yapı 0.4.1. You can also select an external engine file. The same section lets you adjust strength mode, analysis time and thread count. Level and target Elo limits are available. Target Elo is not a measured rating on this computer. With strength limited, enable **Show full-strength move (Tam güç hamlesini göster)** to display the full-strength move in green and the limited-strength move in red. Evaluation is shown from White's perspective.
 
-Yapı 0.4.1 referans oylamanın seçtiği hamleyi korur. Güç üstünlüğü garanti edilmez. İki Yapı motoru ilk analizde çevrimdışı olarak ayrı ayrı %LOCALAPPDATA%\Yapi\engines altında hazırlanır. Her biri yaklaşık 142 MB alan kullanır. Kaynaklardan yeniden derleme için engines/rebuild.py ve ortak ağ parçaları çevrimdışı kullanılabilir.
+Yapı 0.4.1 preserves the move selected by the reference vote. Greater playing strength is not guaranteed. Each Yapı engine is prepared offline on first analysis under %LOCALAPPDATA%\Yapi\engines and uses approximately 142 MB. The rebuild script and shared network parts under engines can be used to rebuild offline.
 
-## Sınırlamalar ve yerel kayıtlar
+## Limitations and local data
 
-Her taş setinde otomatik tanıma garanti edilemez. Animasyonlar, kaplamalar, düşük çözünürlük veya bilinmeyen taş şekilleri düzeltme gerektirebilir. Tek görüntüden hamle sırası ve özel haklar her zaman belirlenemez. Kaybolan hamle geçmişi nedeniyle tekrar ve 50 hamle sayacı tam bilinmeyebilir. Windows ekran yakalama izni isteyebilir. Motoru yalnızca kullanımına izin verilen ortamlarda çalıştırın.
+Automatic recognition cannot be guaranteed for every piece set. Animations, overlays, low resolution or unfamiliar pieces may require correction. A single image cannot always establish the side to move or special rights. Missing move history may leave repetition and the 50-move counter incomplete. Windows may request screen capture permission. Use the engine only where permitted.
 
-## Lisanslar
+## Licenses
 
-Stockfish lisansı `nessesary/.yapi/stockfish/Copying.txt`, kaynak kodu `nessesary/.yapi/stockfish/src` altındadır. Yapı motorlarının kaynak kodu ve lisansı nessesary/.yapi/engines/source ve nessesary/.yapi/engines/Copying.txt altında bulunur. Python lisansı `nessesary/.yapi/python/LICENSE.txt` dosyasındadır. Bağımlılık lisansları Python paketleri içinde bulunur.
+The Stockfish license is at `nessesary/.yapi/stockfish/Copying.txt` and its source at `nessesary/.yapi/stockfish/src`. Yapı engine sources and license are at `nessesary/.yapi/engines/source` and `nessesary/.yapi/engines/Copying.txt`. The Python license is at `nessesary/.yapi/python/LICENSE.txt`. Dependency licenses are included in the Python packages.
